@@ -18,7 +18,7 @@ kelulusan MEMERLUKAN internet.
 LANGKAH A: SEDIAKAN PELAYAN (Apps Script)
 1. Dalam Apps Script, gantikan Code.gs dengan versi baharu (ada fungsi doPost).
 2. Dalam Code.gs, isi  PAUTAN_APLIKASI: ''  dengan pautan GitHub Pages
-   (langkah B4), contohnya 'https://hapsmkbii.github.io/e-tempahan-bilik-khas/'.
+   (langkah B4), contohnya 'https://cikguhap.github.io/e-tempahan-bilik-khas/'.
 3. Deploy > Manage deployments > ikon pensel > Version: New version > Deploy.
    (Kali pertama: Deploy > New deployment > Web app)
    - Execute as: Me
@@ -33,7 +33,7 @@ LANGKAH B: GITHUB PAGES
        var API_URL = 'https://script.google.com/macros/s/..../exec';
    > Commit changes.
 4. Settings > Pages > Branch: main > Save.
-   Pautan: https://hapsmkbii.github.io/e-tempahan-bilik-khas/
+   Pautan: https://cikguhap.github.io/e-tempahan-bilik-khas/
 
 LANGKAH C: PASANG DI TELEFON
 - Android (Chrome): buka pautan > tekan butang "Pasang" di skrin log masuk
