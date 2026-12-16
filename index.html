@@ -28,6 +28,7 @@ button,input,textarea{font:inherit;color:inherit}
 /* Log masuk */
 #v-login:not([hidden]){display:flex;flex-direction:column;min-height:100vh}
 .oleh{margin:0 0 10px;font-size:12px;font-weight:600;color:#DCE6F7;letter-spacing:.02em}
+.versi-utama{margin:22px 0 0;text-align:center;font-size:11px;color:var(--redup);line-height:1.5}
 .versi{display:block;margin-top:4px;font-size:11px;font-weight:500;color:var(--redup)}
 .kaki{margin-top:auto;padding:14px 24px calc(18px + env(safe-area-inset-bottom));font-size:12px;font-weight:700;color:#3B465C;text-align:center;border-top:1px solid var(--garis2)}
 .hero{background:linear-gradient(180deg,rgba(14,38,82,.55) 0%,rgba(14,38,82,.70) 45%,rgba(22,58,112,.92) 100%),url('latar-sekolah.jpg') center 35%/cover no-repeat,var(--utama);padding:36px 28px 88px;display:flex;flex-direction:column;align-items:center;gap:12px;border-radius:0 0 32px 32px;text-align:center}
@@ -104,6 +105,34 @@ main{padding:0 20px 110px}
 .kal-hari.dipilih .titik .l{background:#7EE2A8}.kal-hari.dipilih .titik .m{background:#FFD27A}
 .label-masa{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 .label-masa .pautan,.pautan-kecil-btn{border:0;background:#EEF3FB;color:var(--utama);font-size:12px;font-weight:700;padding:0 12px;height:34px;border-radius:999px;cursor:pointer;flex-shrink:0}
+.cips.gulung{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:0 20px}
+.cips.gulung::-webkit-scrollbar{display:none}
+.cips.gulung button{flex-shrink:0;display:flex;align-items:center;gap:6px}
+.bulat{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.kal-umum .kal-hari{height:52px;gap:4px}
+.kal-umum .titik{height:8px;gap:2px}
+.kal-umum .titik i{width:7px;height:7px}
+.kal-umum .titik i.tunggu{background:#fff!important;box-shadow:inset 0 0 0 2px currentColor}
+.kal-umum .kal-hari[aria-pressed="true"] .titik i{box-shadow:0 0 0 1.5px #fff}
+.kal-umum .kal-hari.lepas{color:#9AA3B2;font-weight:600}
+.kal-umum .kal-hari.lepas[aria-pressed="true"]{color:#fff}
+.kal-umum .kal-hari.tw-cuti{background:#FCEBEB}
+.kal-umum .kal-hari.tw-kpm{background:#FFE9D1;color:#8A3A0E}
+.kal-umum .kal-hari.tw-perayaan{background:#F9C9C9;color:#8B1A1A}
+.kal-umum .kal-hari.tw-penggal{box-shadow:inset 0 0 0 2px #1E4B8F}
+.kal-umum .kal-hari.tw-program::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:2px;background:#16A34A}
+.kal-umum .kal-hari.luar.tw-cuti,.kal-umum .kal-hari.luar.tw-kpm,.kal-umum .kal-hari.luar.tw-perayaan{opacity:.55}
+.kal-umum .kal-hari[aria-pressed="true"]{background:var(--utama)!important;color:#fff!important}
+.petunjuk{display:flex;flex-wrap:wrap;gap:6px 12px;padding:2px 4px;font-size:11px;color:var(--redup)}
+.petunjuk span{display:flex;align-items:center;gap:5px}
+.kotak{width:12px;height:12px;border-radius:3px;display:inline-block}
+.takwim-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.35}
+.takwim-item small{display:block;font-weight:500;font-size:11px;opacity:.85}
+.tk-CUTI{background:#FCEBEB;color:#7F1D1D}.tk-PERAYAAN{background:#F9C9C9;color:#7F1D1D}.tk-CUTI_KPM{background:#FFE9D1;color:#7C2D12}
+.tk-PENGGAL{background:#E4ECFA;color:#163A70}.tk-PROGRAM{background:#DCFCE7;color:#14532D}
+.slot-bilik{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--garis2)}
+.slot-bilik:first-of-type{border-top:0}
+.slot-bilik .jalur{width:4px;align-self:stretch;border-radius:2px;flex-shrink:0}
 .butiran{background:#F6F8FB;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .minggu{background:#fff;border:1.5px solid var(--garis2);border-radius:16px;padding:10px;margin-top:4px;display:flex;flex-direction:column;gap:6px}
 .minggu .kepala{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 4px}
@@ -182,7 +211,7 @@ select{width:100%;height:50px;border:1.5px solid var(--garis);border-radius:14px
 
 /* Navigasi bawah */
 nav.bawah{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;min-height:72px;background:#fff;border-top:1px solid var(--garis2);display:flex;padding:4px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
-nav.bawah button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--redup);cursor:pointer;position:relative;min-height:56px}
+nav.bawah button{flex:1;min-width:0;line-height:1.15;text-align:center;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--redup);cursor:pointer;position:relative;min-height:56px}
 nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
 .lencana{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#C2410C;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
 
@@ -228,7 +257,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
       <button type="button" class="btn utama kecil" id="b-pasang" hidden style="width:auto;padding:0 16px">Pasang</button>
     </div>
     <p class="nota">Lupa kata laluan? Hubungi pentadbir sistem sekolah.<br>Tukar kata laluan selepas log masuk kali pertama.</p>
-    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi">Versi 1.10 · 22 November 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
+    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.11 · 16 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
   </section>
 
   <!-- ===================== APLIKASI ===================== -->
@@ -256,6 +285,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
         </div>
         <div class="tajuk-sek"><h2>Senarai Bilik Khas</h2><span class="t2" id="bil-bilik"></span></div>
         <div class="senarai" id="senarai-bilik"></div>
+        <p class="versi-utama"><span data-versi>Versi 1.11 · 16 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
       </div>
 
       <!-- Panel: Borang tempahan -->
@@ -309,6 +339,35 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
           <p class="ralat" id="e-tempah" role="alert"></p>
           <button id="b-tempah" class="btn utama" type="submit" style="margin-top:8px">Hantar Tempahan</button>
         </form>
+      </div>
+
+      <!-- Panel: Kalendar semua bilik -->
+      <div id="p-kalendar" hidden>
+        <div class="cips gulung" id="kl-tapis" role="group" aria-label="Tapis bilik"></div>
+        <div class="minggu kal-umum">
+          <div class="kepala">
+            <button type="button" class="ikon-kecil" id="kl-sebelum" aria-label="Bulan sebelumnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <span class="t1" id="kl-tajuk" style="font-size:14px;text-align:center"></span>
+            <button type="button" class="ikon-kecil" id="kl-selepas" aria-label="Bulan seterusnya"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="kal-grid" aria-hidden="true">
+            <span class="nh">Isn</span><span class="nh">Sel</span><span class="nh">Rab</span><span class="nh">Kha</span><span class="nh">Jum</span><span class="nh">Sab</span><span class="nh">Ahd</span>
+          </div>
+          <div class="kal-grid" id="kl-hari"></div>
+          <div class="petunjuk">
+            <span><span class="kotak" style="background:#F9C9C9"></span>Perayaan</span>
+            <span><span class="kotak" style="background:#FFE9D1"></span>Cuti tambahan KPM</span>
+            <span><span class="kotak" style="background:#FCEBEB"></span>Cuti sekolah</span>
+            <span><span class="kotak" style="box-shadow:inset 0 0 0 2px #1E4B8F"></span>Buka/tutup sekolah</span>
+            <span><span class="kotak" style="background:#16A34A;width:8px;height:8px"></span>Program</span>
+          </div>
+          <div class="petunjuk">
+            <span><span class="bulat" style="background:var(--redup)"></span>Tempahan diluluskan</span>
+            <span><span class="bulat" style="box-shadow:inset 0 0 0 2px var(--redup)"></span>Menunggu</span>
+            <span>Warna titik = bilik</span>
+          </div>
+        </div>
+        <div class="kad" id="kl-butiran" style="margin-top:12px" aria-live="polite"></div>
       </div>
 
       <!-- Panel: Tempahan saya -->
@@ -381,8 +440,11 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
       <button type="button" data-p="bilik">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg>Bilik
       </button>
+      <button type="button" data-p="kalendar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg>Kalendar Book-It
+      </button>
       <button type="button" data-p="saya">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Tempahan Saya
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M9 4a2 2 0 0 0-2 2v0H5v15h14V6h-2a2 2 0 0 0-2-2"/><path d="M9 12h6M9 16h4"/></svg>Tempahan Saya
       </button>
       <button type="button" data-p="semak" id="n-semak" hidden>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Semakan
@@ -415,12 +477,15 @@ const S = { token: null, profil: null, bilik: [], tetapan: {}, pilih: null, saya
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const SEKOLAH = document.body.dataset.sekolah || '';
+/* VERSI APLIKASI: tukar di sini sahaja (dan VERSI dalam sw.js) setiap kali dikemas kini */
+const VERSI_APL = 'Versi 1.11 · 16 Disember 2026';
+document.querySelectorAll('[data-versi]').forEach(el => { el.textContent = VERSI_APL; });
 const HARI = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 const BULAN_PENUH = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
 const STATUS = { MENUNGGU: ['Menunggu', 'c-tunggu'], DILULUSKAN: ['Diluluskan', 'c-lulus'], DITOLAK: ['Ditolak', 'c-tolak'], DIBATALKAN: ['Dibatalkan', 'c-batal'] };
 const WARNA = [['#E4ECFA', '#1E4B8F'], ['#E2F3F1', '#0F6E66'], ['#F1E6F7', '#6B2E8F'], ['#FBEBDD', '#9A3412']];
-const TAJUK = { tempah: 'Tempah Bilik', saya: 'Tempahan Saya', semak: 'Semakan Penyelaras', profil: 'Profil Saya', laporan: 'Laporan Penggunaan' };
+const TAJUK = { kalendar: 'Kalendar Book-It', tempah: 'Tempah Bilik', saya: 'Tempahan Saya', semak: 'Semakan Penyelaras', profil: 'Profil Saya', laporan: 'Laporan Penggunaan' };
 /** Tambah n hari kepada 'yyyy-mm-dd'. */
 function tambahHari(s, n) { const p = s.split('-').map(Number); const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)); return d.toISOString().slice(0, 10); }
 /** Isnin bagi minggu yang mengandungi tarikh s. */
@@ -487,7 +552,7 @@ function masuk() {
 
 function bukaPanel(p) {
   S.panel = p;
-  ['bilik', 'tempah', 'saya', 'semak', 'profil', 'laporan'].forEach(x => { $('#p-' + x).hidden = x !== p; });
+  ['bilik', 'kalendar', 'tempah', 'saya', 'semak', 'profil', 'laporan'].forEach(x => { $('#p-' + x).hidden = x !== p; });
   $$('nav.bawah button').forEach(b => {
     const aktif = b.dataset.p === p || (p === 'tempah' && b.dataset.p === 'bilik') || (p === 'laporan' && b.dataset.p === 'profil');
     if (aktif) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -498,6 +563,7 @@ function bukaPanel(p) {
   else { $('#h-kecil').textContent = SEKOLAH; $('#h-besar').textContent = TAJUK[p]; }
   window.scrollTo(0, 0);
   if (p === 'bilik') muatBilik();
+  if (p === 'kalendar') muatKalendar();
   if (p === 'saya') muatSaya();
   if (p === 'semak') muatSemak();
   if (p === 'profil') lukisProfil();
@@ -789,6 +855,108 @@ async function hantarTempahan(ev) {
   } finally {
     b.disabled = false; b.textContent = 'Hantar Tempahan';
   }
+}
+
+/* ---------- Kalendar semua bilik ---------- */
+const WARNA_BILIK = ['#1E4B8F', '#0F8A7E', '#8E44AD', '#C2410C', '#B7791F', '#2F855A', '#BE185D', '#4A5568', '#0369A1', '#7C2D12'];
+function warnaBilik(id) {
+  const i = (S.klBilik || []).findIndex(b => b.id === id);
+  return WARNA_BILIK[(i < 0 ? 0 : i) % WARNA_BILIK.length];
+}
+
+async function muatKalendar() {
+  const t = S.tetapan || {};
+  const hariIni = t.hariIni || new Date().toISOString().slice(0, 10);
+  if (!S.klBln) S.klBln = hariIni.slice(0, 7);
+  if (!S.klPilih) S.klPilih = hariIni;
+  if (!S.klTapis) S.klTapis = 'semua';
+  const bln = S.klBln, awal = bln + '-01';
+  const akhir = tambahHari(tambahHari(awal, 32).slice(0, 7) + '-01', -1);
+  const mula = isnin(awal);
+  const bil = Math.ceil((Math.round((Date.parse(akhir) - Date.parse(mula)) / 864e5) + 1) / 7) * 7;
+  const p = bln.split('-').map(Number);
+  $('#kl-tajuk').textContent = BULAN_PENUH[p[1] - 1] + ' ' + p[0];
+  $('#kl-sebelum').disabled = bln <= tambahHari(hariIni, -62).slice(0, 7);
+  $('#kl-selepas').disabled = bln >= tambahHari(hariIni, 425).slice(0, 7);
+  const el = $('#kl-hari');
+  if (!el.children.length) el.innerHTML = '<span class="t2" style="grid-column:1/-1;padding:16px 4px;text-align:center">Memuatkan kalendar…</span>';
+  el.style.opacity = '.5';
+  try {
+    const r = await panggil('jadualSemua', S.token, mula, bil);
+    if (bln !== S.klBln) return;
+    if (r.tetapan) S.tetapan = r.tetapan;
+    S.klBilik = r.bilik || [];
+    S.klTakwim = r.takwim || [];
+    S.klHari = {};
+    r.hari.forEach(h => { S.klHari[h.tarikh] = h.tempahan; });
+    S.klSel = r.hari.map(h => h.tarikh);
+    lukisTapisKalendar(); lukisKalendar();
+  } catch (e) { el.innerHTML = '<span class="ralat" style="grid-column:1/-1">' + esc(mesej(e)) + '</span>'; }
+  finally { el.style.opacity = ''; }
+}
+
+function lukisTapisKalendar() {
+  const l = [{ id: 'semua', nama: 'Semua bilik' }].concat(S.klBilik);
+  $('#kl-tapis').innerHTML = l.map(b => '<button type="button" data-id="' + esc(b.id) + '" aria-pressed="' + (S.klTapis === b.id) + '">' +
+    (b.id === 'semua' ? '' : '<span class="bulat" style="background:' + warnaBilik(b.id) + '"></span>') + esc(b.nama) + '</button>').join('');
+}
+
+function tempahanKl(tk) {
+  const l = (S.klHari && S.klHari[tk]) || [];
+  return S.klTapis === 'semua' ? l : l.filter(x => x.idBilik === S.klTapis);
+}
+
+const SUSUN_TW = { PERAYAAN: 0, CUTI_KPM: 1, CUTI: 2, PENGGAL: 3, PROGRAM: 4 };
+function takwimHari(tk) {
+  return (S.klTakwim || []).filter(x => x.mula <= tk && x.akhir >= tk).sort((a, b) => (SUSUN_TW[a.jenis] ?? 9) - (SUSUN_TW[b.jenis] ?? 9));
+}
+
+function lukisKalendar() {
+  const t = S.tetapan || {}, bln = S.klBln;
+  $('#kl-hari').innerHTML = S.klSel.map(tk => {
+    const l = tempahanKl(tk);
+    const titik = l.slice(0, 4).map(x => '<i class="' + (x.status === 'DILULUSKAN' ? '' : 'tunggu') + '" style="background:' + warnaBilik(x.idBilik) + ';color:' + warnaBilik(x.idBilik) + '"></i>').join('');
+    const tw = takwimHari(tk), jenis = tw.map(x => x.jenis);
+    const twc = jenis.includes('PERAYAAN') ? ' tw-perayaan' : jenis.includes('CUTI_KPM') ? ' tw-kpm' : jenis.includes('CUTI') ? ' tw-cuti' : '';
+    const cls = 'kal-hari' + (tk.slice(0, 7) !== bln ? ' luar' : '') + (tk < (t.hariIni || '') && !twc ? ' lepas' : '') + (tk === t.hariIni ? ' ini' : '') +
+      twc + (jenis.includes('PENGGAL') ? ' tw-penggal' : '') + (jenis.includes('PROGRAM') ? ' tw-program' : '');
+    return '<button type="button" class="' + cls + '" data-tarikh="' + tk + '" aria-pressed="' + (tk === S.klPilih) + '" aria-label="' +
+      esc(tarikhPapar(tk) + (tw.length ? ', ' + tw.map(x => x.tajuk).join(', ') : '') + ', ' + (l.length ? l.length + ' tempahan' : 'tiada tempahan')) + '">' + Number(tk.slice(8)) +
+      '<span class="titik">' + titik + '</span></button>';
+  }).join('');
+  lukisButiranKalendar();
+}
+
+function lukisButiranKalendar() {
+  const tk = S.klPilih, l = tempahanKl(tk).slice().sort((a, b) => a.mula.localeCompare(b.mula) || a.bilik.localeCompare(b.bilik));
+  const ini = S.tetapan && tk === S.tetapan.hariIni;
+  const tw = takwimHari(tk);
+  const julatTw = x => x.mula === x.akhir ? '' : '<small>' + esc(tarikhPapar(x.mula).replace(/^\w+, /, '').replace(/ \d{4}$/, '')) + ' – ' + esc(tarikhPapar(x.akhir).replace(/^\w+, /, '')) + '</small>';
+  $('#kl-butiran').innerHTML = '<div class="baris"><span class="t1">' + esc(tarikhPapar(tk)) + (ini ? ' · Hari ini' : '') + '</span>' +
+    '<span class="t2">' + l.length + ' tempahan</span></div>' +
+    (tw.length ? '<div style="display:flex;flex-direction:column;gap:6px">' + tw.map(x => '<div class="takwim-item tk-' + esc(x.jenis) + '"><div>' + esc(x.tajuk) + julatTw(x) +
+      (x.jenis === 'PROGRAM' && x.catatan ? '<small>' + esc(x.catatan) + '</small>' : '') + '</div></div>').join('') + '</div>' : '') +
+    (l.length ? l.map(x =>
+      '<div class="slot-bilik"><span class="jalur" style="background:' + warnaBilik(x.idBilik) + '"></span>' +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' +
+      '<div class="baris"><span class="t3"><b>' + esc(x.mula) + '–' + esc(x.tamat) + '</b> · ' + esc(x.bilik) + '</span>' + cip(x.status) + '</div>' +
+      '<span class="t2">' + esc(x.nama) + (x.kelas ? ' · ' + esc(x.kelas) : '') + '</span></div></div>').join('')
+      : '<span class="t2">' + (S.klTapis === 'semua' ? 'Tiada bilik ditempah pada hari ini.' : 'Bilik ini tidak ditempah pada hari ini.') + '</span>');
+}
+
+function klikKalendar(ev) {
+  const b = ev.target.closest('[data-tarikh]'); if (!b) return;
+  S.klPilih = b.dataset.tarikh;
+  if (S.klPilih.slice(0, 7) !== S.klBln) { S.klBln = S.klPilih.slice(0, 7); muatKalendar(); return; }
+  $$('#kl-hari .kal-hari').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  lukisButiranKalendar();
+}
+
+function tukarBulanKl(n) {
+  const p = S.klBln.split('-').map(Number);
+  S.klBln = new Date(Date.UTC(p[0], p[1] - 1 + n, 1, 12)).toISOString().slice(0, 7);
+  S.klPilih = S.klBln === (S.tetapan.hariIni || '').slice(0, 7) ? S.tetapan.hariIni : S.klBln + '-01';
+  muatKalendar();
 }
 
 /* ---------- Tempahan saya ---------- */
@@ -1091,6 +1259,10 @@ $('#in-cari').addEventListener('input', lukisBilik);
 $('#senarai-bilik').addEventListener('click', ev => { const k = ev.target.closest('[data-id]'); if (k) bukaTempah(k.dataset.id); });
 $('#b-balik').addEventListener('click', () => bukaPanel('bilik'));
 $('#mg-hari').addEventListener('click', pilihHari);
+$('#kl-hari').addEventListener('click', klikKalendar);
+$('#kl-sebelum').addEventListener('click', () => tukarBulanKl(-1));
+$('#kl-selepas').addEventListener('click', () => tukarBulanKl(1));
+$('#kl-tapis').addEventListener('click', ev => { const b = ev.target.closest('[data-id]'); if (!b) return; S.klTapis = b.dataset.id; lukisTapisKalendar(); lukisKalendar(); });
 $('#mg-hari').addEventListener('pointerdown', pilihTurun);
 $('#mg-hari').addEventListener('pointermove', pilihGerak);
 $('#mg-hari').addEventListener('pointerup', pilihNaik);

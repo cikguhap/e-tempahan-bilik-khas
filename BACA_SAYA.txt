@@ -45,8 +45,8 @@ KEMAS KINI PADA MASA HADAPAN
 1. Gantikan index.html dengan versi baharu.
 2. Buka sw.js dan tukar  VERSI = 'bookit-v1.3-...'  kepada versi baharu
    (contoh 'bookit-v1.4-2026-12-01').
-3. Dalam index.html, tukar juga tulisan  Versi 1.4 · 22 November 2026
-   (di bawah skrin log masuk) kepada versi dan tarikh baharu.
+3. Dalam index.html, tukar  const VERSI_APL = 'Versi ...'  kepada versi dan tarikh
+   baharu. Versi ini dipaparkan di skrin log masuk dan di laman utama (skrin Bilik).
 4. Muat naik semula. Telefon guru menerima versi baharu apabila dibuka dengan internet.
    Jika hanya Code.gs berubah: deploy versi baharu di Apps Script sahaja
    (pautan /exec kekal sama, tidak perlu ubah GitHub).
