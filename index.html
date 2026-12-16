@@ -257,7 +257,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
       <button type="button" class="btn utama kecil" id="b-pasang" hidden style="width:auto;padding:0 16px">Pasang</button>
     </div>
     <p class="nota">Lupa kata laluan? Hubungi pentadbir sistem sekolah.<br>Tukar kata laluan selepas log masuk kali pertama.</p>
-    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.11 · 16 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
+    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.12 · 16 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
   </section>
 
   <!-- ===================== APLIKASI ===================== -->
@@ -285,7 +285,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
         </div>
         <div class="tajuk-sek"><h2>Senarai Bilik Khas</h2><span class="t2" id="bil-bilik"></span></div>
         <div class="senarai" id="senarai-bilik"></div>
-        <p class="versi-utama"><span data-versi>Versi 1.11 · 16 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
+        <p class="versi-utama"><span data-versi>Versi 1.12 · 16 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
       </div>
 
       <!-- Panel: Borang tempahan -->
@@ -478,7 +478,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const SEKOLAH = document.body.dataset.sekolah || '';
 /* VERSI APLIKASI: tukar di sini sahaja (dan VERSI dalam sw.js) setiap kali dikemas kini */
-const VERSI_APL = 'Versi 1.11 · 16 Disember 2026';
+const VERSI_APL = 'Versi 1.12 · 16 Disember 2026';
 document.querySelectorAll('[data-versi]').forEach(el => { el.textContent = VERSI_APL; });
 const HARI = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 const BULAN_PENUH = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
