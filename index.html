@@ -284,7 +284,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
       <button type="button" class="btn utama kecil" id="b-pasang" hidden style="width:auto;padding:0 16px">Pasang</button>
     </div>
     <p class="nota">Lupa kata laluan? Hubungi pentadbir sistem sekolah.<br>Tukar kata laluan selepas log masuk kali pertama.</p>
-    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.14 · 26 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
+    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.15 · 26 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
   </section>
 
   <!-- ===================== APLIKASI ===================== -->
@@ -312,7 +312,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
         </div>
         <div class="tajuk-sek"><h2>Senarai Bilik Khas</h2><span class="t2" id="bil-bilik"></span></div>
         <div class="senarai" id="senarai-bilik"></div>
-        <p class="versi-utama"><span data-versi>Versi 1.14 · 26 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
+        <p class="versi-utama"><span data-versi>Versi 1.15 · 26 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
       </div>
 
       <!-- Panel: Borang tempahan -->
@@ -626,7 +626,7 @@ function bunyi(jenis) {
   } catch (e) { }
 }
 /* VERSI APLIKASI: tukar di sini sahaja (dan VERSI dalam sw.js) setiap kali dikemas kini */
-const VERSI_APL = 'Versi 1.14 · 26 Disember 2026';
+const VERSI_APL = 'Versi 1.15 · 26 Disember 2026';
 const HARI_B = { ms: ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 const BULAN_PENUH_B = { ms: ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
 const BULAN_B = { ms: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
@@ -694,7 +694,8 @@ function masuk() {
   $('#n-semak').hidden = !S.profil.penyelaras;
   if (S.profil.mestiTukar) { bukaPanel('profil'); return; }
   bukaPanel('bilik');
-  if (S.profil.penyelaras) semakBaharu();
+  semakBaharu();
+  semakKeputusan();
 }
 
 /* ---------- Amaran permohonan baharu (semasa aplikasi dibuka) ---------- */
@@ -721,19 +722,59 @@ async function semakBaharu() {
   const baharu = milik.filter(t => dilihat.indexOf(t.id) < 0);
   simpan(kunci, JSON.stringify(milik.map(t => t.id)));
   if (!baharu.length) return;
-  bunyi('notis');
-  if (navigator.vibrate) { try { navigator.vibrate([150, 80, 150]); } catch (e) { } }
-  toast(baharu.length === 1
+  amaran(baharu.length === 1
     ? L('Permohonan baharu: ', 'New request: ') + baharu[0].bilik + ', ' + tarikhPapar(baharu[0].tarikh)
     : baharu.length + L(' permohonan baharu menunggu keputusan anda.', ' new requests awaiting your decision.'));
 }
-setInterval(semakBaharu, SELANG_SEMAK);
-document.addEventListener('visibilitychange', semakBaharu);
+/* Satu amaran pada satu masa (guru boleh jadi penyelaras dan penempah serentak) */
+let amaranSedia = 0;
+function amaran(msg) {
+  const tunggu = Math.max(0, amaranSedia - Date.now());
+  amaranSedia = Date.now() + tunggu + 3400;
+  setTimeout(() => {
+    if (!S.token) return;
+    bunyi('notis');
+    if (navigator.vibrate) { try { navigator.vibrate([150, 80, 150]); } catch (e) { } }
+    toast(msg);
+  }, tunggu);
+}
+
+/* Penempah: maklumkan keputusan bagi tempahan sendiri */
+function kunciKeputusan() { return 'bookit_status_' + String(S.profil.id).toLowerCase(); }
+function statusDilihat() { try { return JSON.parse(ambil(kunciKeputusan())); } catch (e) { return null; } }
+async function semakKeputusan() {
+  if (!S.token || !S.profil || S.profil.mestiTukar || document.hidden) return;
+  const idSaya = S.profil.id;
+  let r;
+  try { r = await panggil('tempahanSaya', S.token); } catch (e) { return; }
+  if (!S.profil || S.profil.id !== idSaya) return;
+  const lama = statusDilihat(), baru = {};
+  r.senarai.forEach(t => { baru[t.id] = t.status; });
+  simpan(kunciKeputusan(), JSON.stringify(baru));
+  if (!lama) return; // kali pertama pada peranti ini: rekod sahaja
+  const diputuskan = r.senarai.filter(t => lama[t.id] !== t.status &&
+    (t.status === 'DILULUSKAN' || t.status === 'DITOLAK' || (t.status === 'DIBATALKAN' && t.oleh === 'Sistem')));
+  if (!diputuskan.length) return;
+  const t = diputuskan[0];
+  amaran(diputuskan.length === 1
+    ? L('Tempahan ', 'Booking ') + L(STATUS[t.status][0].toLowerCase(), STATUS[t.status][2].toLowerCase()) + ': ' + t.bilik + ', ' + tarikhPapar(t.tarikh)
+    : diputuskan.length + L(' tempahan anda telah diputuskan. Semak Tempahan Saya.', ' of your bookings have been decided. See My Bookings.'));
+  S.saya = r.senarai; S.tetapan = r.tetapan;
+  if (S.panel === 'saya') lukisSaya();
+}
+/* Selang masa: penempah hanya disemak jika ada tempahan yang masih menunggu */
+setInterval(() => {
+  semakBaharu();
+  if (S.profil && Object.values(statusDilihat() || {}).indexOf('MENUNGGU') >= 0) semakKeputusan();
+}, SELANG_SEMAK);
+document.addEventListener('visibilitychange', () => { semakBaharu(); semakKeputusan(); });
 
 /* ---------- Sambungan Telegram ---------- */
 function lukisTelegram(st) {
   $('#tg-status').textContent = st.disambung
-    ? L('Disambungkan. Anda akan menerima mesej apabila bilik anda ditempah.', 'Connected. You will get a message when your room is booked.')
+    ? (S.profil.penyelaras
+      ? L('Disambungkan. Anda akan menerima mesej apabila bilik anda ditempah dan apabila tempahan anda diputuskan.', 'Connected. You will get a message when your room is booked and when your bookings are decided.')
+      : L('Disambungkan. Anda akan menerima mesej apabila tempahan anda diputuskan.', 'Connected. You will get a message when your bookings are decided.'))
     : L('Belum disambungkan. Terima mesej pada telefon walaupun Book-It ditutup.', 'Not connected. Get a message on your phone even when Book-It is closed.');
   $('#b-tg-sambung').hidden = !!st.disambung;
   $('#b-tg-putus').hidden = !st.disambung;
@@ -742,7 +783,7 @@ function lukisTelegram(st) {
 async function muatTelegram() {
   const kad = $('#kad-telegram');
   kad.hidden = true; $('#e-tg').textContent = '';
-  if (!S.profil.penyelaras || S.profil.mestiTukar) return;
+  if (S.profil.mestiTukar) return;
   try {
     const st = await panggil('statusTelegram', S.token);
     if (!st.aktif) return; // pentadbir belum isi token bot
@@ -1113,6 +1154,7 @@ async function hantarTempahan(ev) {
     $('#in-ulang').checked = false; $('#kotak-ulang').hidden = true;
     S.tapis = 'datang';
     bukaPanel('saya');
+    semakKeputusan(); // rekod tempahan baharu sebagai "menunggu"
     const am = $('#amaran-saya');
     const pelayanLama = nPilih > 1 && dibuat.length + langkau.length < nPilih;
     am.hidden = !langkau.length && !pelayanLama;

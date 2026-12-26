@@ -51,16 +51,16 @@ KEMAS KINI PADA MASA HADAPAN
    Jika hanya Code.gs berubah: deploy versi baharu di Apps Script sahaja
    (pautan /exec kekal sama, tidak perlu ubah GitHub).
 
-NOTIFIKASI TELEGRAM UNTUK PENYELARAS (pilihan)
+NOTIFIKASI TELEGRAM UNTUK PENYELARAS DAN PENEMPAH (pilihan)
 1. Di Telegram, cari @BotFather > hantar /newbot > beri nama (cth. Book-It Bugaya)
    dan nama pengguna yang berakhir dengan "bot". Salin token yang diberi.
 2. Apps Script > Project Settings (ikon gear) > Script properties > Add:
    Property: TELEGRAM_TOKEN   Value: (token tadi)
    JANGAN letak token dalam kod atau di GitHub.
-3. Gantikan Code.gs dengan versi 1.14, simpan. Di editor, pilih fungsi
+3. Gantikan Code.gs dengan versi 1.15, simpan. Di editor, pilih fungsi
    ujiTelegram > Run > benarkan akses. Log mesti memaparkan "Bot sedia".
 4. Deploy > Manage deployments > pensel > Version: New version > Deploy.
-5. Setiap penyelaras: Book-It > Profil > Sambungkan Telegram > tekan Start
+5. Setiap guru (penyelaras dan penempah): Book-It > Profil > Sambungkan Telegram > tekan Start
    di Telegram > kembali dan tekan "Saya sudah tekan Start".
 
 MASALAH LAZIM
