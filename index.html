@@ -240,6 +240,13 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
 .tk-CUTI,.tk-CUTI_KPM{background:#FFDFA8;color:#6B3A00}.tk-PERAYAAN{background:#E4CCF7;color:#4C1D7A}
 .petunjuk{font-size:12px;font-weight:600;gap:8px 14px;color:#3B465C}
 .kotak{width:14px;height:14px;border-radius:4px}
+/* Bahasa & bunyi */
+.pilih-bahasa{display:inline-flex;background:#E6EAF1;border-radius:999px;padding:3px;gap:2px;flex-shrink:0}
+.pilih-bahasa button{border:0;background:transparent;border-radius:999px;min-width:52px;height:34px;padding:0 12px;font-size:13px;font-weight:700;color:#4A5468;cursor:pointer}
+.pilih-bahasa button[aria-pressed="true"]{background:var(--utama);color:#fff}
+.hero .pilih-bahasa{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.9)}
+.hero{position:relative}
+.hero img{margin-top:18px}
 </style>
 </head>
 <body data-sekolah="SMK BUGAYA II">
@@ -249,6 +256,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
   <!-- ===================== LOG MASUK ===================== -->
   <section id="v-login">
     <div class="hero">
+      <div class="pilih-bahasa" role="group" aria-label="Bahasa / Language"><button type="button" data-bahasa="ms">BM</button><button type="button" data-bahasa="en">ENG</button></div>
       <img src="lencana.png" alt="Lencana SMK Bugaya II" width="150" height="144" style="width:150px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))">
       <h1>Book-It</h1>
       <p>Tempahan Bilik Khas · SMK BUGAYA II</p>
@@ -276,7 +284,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
       <button type="button" class="btn utama kecil" id="b-pasang" hidden style="width:auto;padding:0 16px">Pasang</button>
     </div>
     <p class="nota">Lupa kata laluan? Hubungi pentadbir sistem sekolah.<br>Tukar kata laluan selepas log masuk kali pertama.</p>
-    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.13 · 26 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
+    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.14 · 26 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
   </section>
 
   <!-- ===================== APLIKASI ===================== -->
@@ -304,7 +312,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
         </div>
         <div class="tajuk-sek"><h2>Senarai Bilik Khas</h2><span class="t2" id="bil-bilik"></span></div>
         <div class="senarai" id="senarai-bilik"></div>
-        <p class="versi-utama"><span data-versi>Versi 1.13 · 26 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
+        <p class="versi-utama"><span data-versi>Versi 1.14 · 26 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
       </div>
 
       <!-- Panel: Borang tempahan -->
@@ -427,6 +435,20 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
           </button>
           <input id="in-gambar" type="file" accept="image/*" class="sr">
         </div>
+        <div class="kad" style="margin-bottom:14px">
+          <span class="t1">Tetapan aplikasi</span>
+          <div class="baris"><span class="t3">Bahasa</span><div class="pilih-bahasa" role="group" aria-label="Bahasa / Language"><button type="button" data-bahasa="ms">BM</button><button type="button" data-bahasa="en">ENG</button></div></div>
+          <label class="semak-ulang" for="in-bunyi" style="justify-content:space-between;margin-top:2px"><span>Kesan bunyi</span><input type="checkbox" id="in-bunyi"></label>
+        </div>
+        <div class="kad" id="kad-telegram" style="margin-bottom:14px" hidden>
+          <span class="t1">Notifikasi Telegram</span>
+          <span class="t2" id="tg-status"></span>
+          <button type="button" class="btn utama kecil" id="b-tg-sambung">Sambungkan Telegram</button>
+          <a class="btn utama kecil" id="a-tg-buka" target="_blank" rel="noopener" hidden>1. Buka Telegram dan tekan Start</a>
+          <button type="button" class="btn hijau kecil" id="b-tg-sah" hidden>2. Saya sudah tekan Start</button>
+          <button type="button" class="btn kedua kecil" id="b-tg-putus" hidden>Putuskan sambungan</button>
+          <p class="ralat" id="e-tg" role="alert"></p>
+        </div>
         <form id="f-tukar" class="kad borang">
           <span class="t1">Tukar kata laluan</span>
           <label for="in-lama">Kata laluan semasa</label>
@@ -498,15 +520,119 @@ const S = { token: null, profil: null, bilik: [], tetapan: {}, pilih: null, saya
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const SEKOLAH = document.body.dataset.sekolah || '';
+/* ---------- Bahasa (BM / ENG) ---------- */
+let BAHASA = (function () { try { return localStorage.getItem('bookit_bahasa') === 'en' ? 'en' : 'ms'; } catch (e) { return 'ms'; } })();
+const L = (ms, en) => BAHASA === 'en' ? en : ms;
+/* Teks tetap dalam HTML: kunci = teks BM */
+const EN = {
+  'Tempahan Bilik Khas · SMK BUGAYA II': 'Special Room Booking · SMK BUGAYA II',
+  'Log masuk ke akaun anda': 'Sign in to your account', 'ID Pengguna': 'User ID', 'Kata Laluan': 'Password', 'Log Masuk': 'Sign In',
+  'Pasang ke skrin utama': 'Add to Home Screen', 'Tekan butang Kongsi (petak dengan anak panah) › Add to Home Screen.': 'Tap the Share button (box with an arrow) › Add to Home Screen.', 'Pasang': 'Install',
+  'Lupa kata laluan? Hubungi pentadbir sistem sekolah.': 'Forgot your password? Contact the school system administrator.',
+  'Tukar kata laluan selepas log masuk kali pertama.': 'Change your password after your first sign-in.',
+  'Untuk kegunaan guru SMK Bugaya II sahaja': 'For SMK Bugaya II teachers only',
+  'Oleh Cikgu HAP - SMK Bugaya II': 'By Cikgu HAP - SMK Bugaya II', '· Oleh Cikgu HAP - SMK Bugaya II': '· By Cikgu HAP - SMK Bugaya II',
+  'Senarai Bilik Khas': 'Special Rooms', 'Cari bilik': 'Search rooms', 'Cari bilik khas…': 'Search special rooms…', 'Senarai bilik': 'Room list',
+  'Pilih tarikh penggunaan': 'Choose date(s)', 'Tekan tarikh, atau seret untuk beberapa hari (maksimum 14).': 'Tap a date, or drag across several days (maximum 14).',
+  'Bulan sebelumnya': 'Previous month', 'Bulan seterusnya': 'Next month',
+  'Isn': 'Mon', 'Sel': 'Tue', 'Rab': 'Wed', 'Kha': 'Thu', 'Jum': 'Fri', 'Sab': 'Sat', 'Ahd': 'Sun',
+  'Diluluskan': 'Approved', 'Menunggu': 'Pending', 'Masa': 'Time', 'Sepanjang hari': 'All day', 'Masa mula': 'Start time', 'Masa tamat': 'End time',
+  'Kelas': 'Class', 'cth: 4 Bestari': 'e.g. 4 Bestari', 'Tujuan penggunaan': 'Purpose', 'cth: Amali Sains Komputer Bab 3': 'e.g. Computer Science practical, Chapter 3',
+  'Ulang setiap minggu (hari & masa yang sama)': 'Repeat weekly (same day & time)', 'Bilangan minggu (termasuk minggu ini)': 'Number of weeks (including this week)',
+  '2 minggu': '2 weeks', '3 minggu': '3 weeks', '4 minggu': '4 weeks', '5 minggu': '5 weeks', '6 minggu': '6 weeks', '7 minggu': '7 weeks', '8 minggu': '8 weeks',
+  'Hantar Tempahan': 'Submit Booking', 'Tapis bilik': 'Filter rooms', 'Cuti': 'Holiday', 'Perayaan': 'Festival', 'Buka/tutup': 'Term start/end', 'Program': 'Event', 'Warna titik = bilik': 'Dot colour = room',
+  'Akan datang': 'Upcoming', 'Lepas': 'Past', 'Semua': 'All', 'Selesai': 'Completed',
+  'Sila tukar kata laluan anda': 'Please change your password', 'sebelum mula menggunakan sistem.': 'before using the system.',
+  'Gambar profil': 'Profile picture', 'Tukar gambar': 'Change picture', 'Buang gambar': 'Remove picture', 'Batal': 'Cancel',
+  'Gambar disimpan dalam peranti ini sahaja dan tidak dihantar ke pelayan.': 'The picture is kept on this device only and is not sent to the server.',
+  'Tetapan aplikasi': 'App settings', 'Bahasa': 'Language', 'Kesan bunyi': 'Sound effects',
+  'Notifikasi Telegram': 'Telegram notifications', 'Sambungkan Telegram': 'Connect Telegram', '1. Buka Telegram dan tekan Start': '1. Open Telegram and tap Start', '2. Saya sudah tekan Start': '2. I have tapped Start', 'Putuskan sambungan': 'Disconnect',
+  'Tukar kata laluan': 'Change password', 'Kata laluan semasa': 'Current password', 'Kata laluan baharu (min. 6 aksara)': 'New password (min. 6 characters)', 'Sahkan kata laluan baharu': 'Confirm new password', 'Simpan Kata Laluan': 'Save Password',
+  'Laporan Penggunaan Bilik': 'Room Usage Report', 'Log Keluar': 'Sign Out', 'Profil': 'Profile', 'Bulan': 'Month',
+  'Navigasi utama': 'Main navigation', 'Bilik': 'Rooms', 'Kalendar Book-It': 'Book-It Calendar', 'Tempahan Saya': 'My Bookings', 'Semakan': 'Review',
+  'Muat semula': 'Refresh', 'Tunjuk kata laluan': 'Show password', 'Selamat datang,': 'Welcome,',
+  'Tiada internet. Anda boleh melihat aplikasi, tetapi tempahan memerlukan sambungan internet.': 'No internet. You can view the app, but booking needs a connection.'
+};
+/* Mesej daripada pelayan (Code.gs kekal dalam BM) */
+const EN_PELAYAN = [
+  [/ID pengguna atau kata laluan salah\./, 'Wrong user ID or password.'],
+  [/Terlalu banyak cubaan gagal\. Cuba lagi selepas (\d+) minit\./, 'Too many failed attempts. Try again after $1 minutes.'],
+  [/Sila isi ID pengguna dan kata laluan\./, 'Please enter your user ID and password.'],
+  [/Bilik tidak dijumpai atau sedang ditutup\./, 'Room not found or currently closed.'],
+  [/Tempahan mesti dibuat sekurang-kurangnya (\d+) hari sebelum tarikh penggunaan\./, 'Bookings must be made at least $1 day(s) in advance.'],
+  [/Tempahan hanya dibuka sehingga (\d+) hari ke hadapan\./, 'Bookings open only up to $1 days ahead.'],
+  [/Tempahan hanya boleh dibuat antara (.+) hingga (.+)\./, 'Bookings are only allowed between $1 and $2.'],
+  [/Tiada tempahan dapat dibuat\. Semua tarikh bertindih atau melebihi had\./, 'No booking could be made. All dates clash or exceed the limit.'],
+  [/Masa ini bertindih dengan (.+)\. Sila pilih masa lain\./, 'This time clashes with $1. Please choose another time.'],
+  [/bertindih dengan/, 'clashes with'], [/melebihi had (\d+) hari ke hadapan/, 'more than $1 days ahead'],
+  [/Kata laluan semasa salah\./, 'Current password is wrong.'],
+  [/Kata laluan baharu mesti berbeza daripada kata laluan semasa\./, 'The new password must be different from the current one.'],
+  [/Anda bukan penyelaras bagi bilik ini\./, 'You are not the coordinator of this room.'],
+  [/Telegram belum disediakan oleh pentadbir\./, 'The administrator has not set up Telegram yet.'],
+  [/Belum diterima\. Buka Telegram, tekan Start, kemudian cuba lagi\./, 'Not received yet. Open Telegram, tap Start, then try again.'],
+  [/Kod sambungan telah luput\. Sila tekan Sambungkan Telegram sekali lagi\./, 'The connection code has expired. Tap Connect Telegram again.']
+];
+function alih(m) { if (BAHASA === 'en') EN_PELAYAN.forEach(r => { m = m.replace(r[0], r[1]); }); return m; }
+function terjemahStatik() {
+  document.documentElement.lang = BAHASA;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+    const asal = n.__ms !== undefined && n.nodeValue === n.__papar ? n.__ms : n.nodeValue;
+    const k = asal.replace(/\s+/g, ' ').trim();
+    if (!EN[k]) continue;
+    n.__ms = asal;
+    n.__papar = n.nodeValue = BAHASA === 'en' ? asal.replace(asal.trim(), () => EN[k]) : asal;
+  }
+  $$('[placeholder],[aria-label]').forEach(el => ['placeholder', 'aria-label'].forEach(a => {
+    if (!el.hasAttribute(a)) return;
+    el.__ms = el.__ms || {};
+    const v = el.__ms[a] || el.getAttribute(a);
+    if (!EN[v]) return;
+    el.__ms[a] = v; el.setAttribute(a, L(v, EN[v]));
+  }));
+  $$('[data-versi]').forEach(el => { el.textContent = L(VERSI_APL, VERSI_APL.replace('Versi', 'Version').replace('Disember', 'December')); });
+  $$('[data-bahasa]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bahasa === BAHASA)));
+}
+
+/* ---------- Kesan bunyi (dijana dalam peranti, tiada fail audio) ---------- */
+let BUNYI = (function () { try { return localStorage.getItem('bookit_bunyi') !== '0'; } catch (e) { return true; } })();
+let audio = null;
+/* [frekuensi Hz, mula (s), tempoh (s)] */
+const NADA = {
+  ketik: [[660, 0, .05]], nav: [[520, 0, .05], [780, .04, .06]], togol: [[880, 0, .06]],
+  berjaya: [[523, 0, .1], [659, .09, .1], [784, .18, .2]], ralat: [[240, 0, .12], [180, .12, .2]],
+  notis: [[880, 0, .14], [1175, .15, .14], [880, .3, .14], [1175, .45, .26]]
+};
+function bunyi(jenis) {
+  if (!BUNYI) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio = audio || new AC();
+    if (audio.state === 'suspended') audio.resume();
+    const kuat = jenis === 'ketik' || jenis === 'nav' || jenis === 'togol' ? .06 : .16;
+    NADA[jenis].forEach(n => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + n[1];
+      o.type = jenis === 'ralat' ? 'triangle' : 'sine';
+      o.frequency.value = n[0];
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(kuat, t + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t + n[2]);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + n[2] + .02);
+    });
+  } catch (e) { }
+}
 /* VERSI APLIKASI: tukar di sini sahaja (dan VERSI dalam sw.js) setiap kali dikemas kini */
-const VERSI_APL = 'Versi 1.13 · 26 Disember 2026';
-document.querySelectorAll('[data-versi]').forEach(el => { el.textContent = VERSI_APL; });
-const HARI = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
-const BULAN_PENUH = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-const BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
-const STATUS = { MENUNGGU: ['Menunggu', 'c-tunggu'], DILULUSKAN: ['Diluluskan', 'c-lulus'], DITOLAK: ['Ditolak', 'c-tolak'], DIBATALKAN: ['Dibatalkan', 'c-batal'] };
+const VERSI_APL = 'Versi 1.14 · 26 Disember 2026';
+const HARI_B = { ms: ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+const BULAN_PENUH_B = { ms: ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
+const BULAN_B = { ms: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+const STATUS = { MENUNGGU: ['Menunggu', 'c-tunggu', 'Pending'], DILULUSKAN: ['Diluluskan', 'c-lulus', 'Approved'], DITOLAK: ['Ditolak', 'c-tolak', 'Rejected'], DIBATALKAN: ['Dibatalkan', 'c-batal', 'Cancelled'] };
 const WARNA = [['#E4ECFA', '#1E4B8F'], ['#E2F3F1', '#0F6E66'], ['#F1E6F7', '#6B2E8F'], ['#FBEBDD', '#9A3412']];
-const TAJUK = { kalendar: 'Kalendar Book-It', tempah: 'Tempah Bilik', saya: 'Tempahan Saya', semak: 'Semakan Penyelaras', profil: 'Profil Saya', laporan: 'Laporan Penggunaan' };
+const TAJUK = { kalendar: ['Kalendar Book-It', 'Book-It Calendar'], tempah: ['Tempah Bilik', 'Book a Room'], saya: ['Tempahan Saya', 'My Bookings'], semak: ['Semakan Penyelaras', 'Coordinator Review'], profil: ['Profil Saya', 'My Profile'], laporan: ['Laporan Penggunaan', 'Usage Report'] };
 /** Tambah n hari kepada 'yyyy-mm-dd'. */
 function tambahHari(s, n) { const p = s.split('-').map(Number); const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)); return d.toISOString().slice(0, 10); }
 /** Isnin bagi minggu yang mengandungi tarikh s. */
@@ -518,16 +644,16 @@ function tarikhPapar(s) {
   if (!s) return '';
   const p = s.split('-').map(Number);
   const d = new Date(p[0], p[1] - 1, p[2]);
-  return HARI[d.getDay()] + ', ' + p[2] + ' ' + BULAN[p[1] - 1] + ' ' + p[0];
+  return HARI_B[BAHASA][d.getDay()] + ', ' + p[2] + ' ' + BULAN_B[BAHASA][p[1] - 1] + ' ' + p[0];
 }
 function singkatan(nama) {
   return String(nama || '').split(/\s+/).filter(Boolean)
     .map(w => /^\d+$/.test(w) ? w : w.replace(/[^A-Za-z0-9]/g, '').charAt(0))
     .join('').slice(0, 3).toUpperCase() || '?';
 }
-function cip(st) { const s = STATUS[st] || [st, 'c-batal']; return '<span class="cip ' + s[1] + '">' + esc(s[0]) + '</span>'; }
-function mesej(e) { return String((e && e.message) || e || 'Ralat tidak diketahui.').replace(/^(Exception|Error):\s*/i, ''); }
-function muat() { return '<div class="muat"><div class="pusing" role="img" aria-label="Memuatkan"></div></div>'; }
+function cip(st) { const s = STATUS[st] || [st, 'c-batal']; return '<span class="cip ' + s[1] + '">' + esc(L(s[0], s[2] || s[0])) + '</span>'; }
+function mesej(e) { return alih(String((e && e.message) || e || L('Ralat tidak diketahui.', 'Unknown error.')).replace(/^(Exception|Error):\s*/i, '')); }
+function muat() { return '<div class="muat"><div class="pusing" role="img" aria-label="' + L('Memuatkan', 'Loading') + '"></div></div>'; }
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('papar');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('papar'), 3000);
@@ -538,20 +664,20 @@ function ambil(k) { try { return localStorage.getItem(k); } catch (e) { return n
 /** Panggil fungsi pelayan (Apps Script) melalui internet dan pulangkan data. */
 async function panggil(fn, ...args) {
   const url = String(window.API_URL || '').trim();
-  if (!url) throw new Error('Aplikasi belum disambungkan ke pelayan. Pentadbir perlu isi API_URL dalam fail tetapan.js.');
-  if (navigator.onLine === false) throw new Error('Tiada sambungan internet. Sila sambung ke internet dan cuba lagi.');
+  if (!url) throw new Error(L('Aplikasi belum disambungkan ke pelayan. Pentadbir perlu isi API_URL dalam fail tetapan.js.', 'The app is not connected to the server. The administrator must set API_URL in tetapan.js.'));
+  if (navigator.onLine === false) throw new Error(L('Tiada sambungan internet. Sila sambung ke internet dan cuba lagi.', 'No internet connection. Please connect and try again.'));
   let r;
   try {
     r = await fetch(url, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow' });
   } catch (e) {
-    throw new Error('Tidak dapat menghubungi pelayan. Semak sambungan internet dan cuba lagi.');
+    throw new Error(L('Tidak dapat menghubungi pelayan. Semak sambungan internet dan cuba lagi.', 'Cannot reach the server. Check your connection and try again.'));
   }
   let j;
   try { j = await r.json(); }
-  catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Pentadbir: pastikan Apps Script di-deploy sebagai Web app dengan akses "Anyone".'); }
+  catch (e) { throw new Error(L('Pelayan tidak memberi jawapan yang sah. Pentadbir: pastikan Apps Script di-deploy sebagai Web app dengan akses "Anyone".', 'The server did not return a valid reply. Administrator: deploy Apps Script as a Web app with "Anyone" access.')); }
   if (!j.ok) {
     const m = String(j.ralat || 'Ralat tidak diketahui.');
-    if (m.indexOf('SESI_TAMAT') >= 0) { keluar(true); throw new Error('Sesi tamat. Sila log masuk semula.'); }
+    if (m.indexOf('SESI_TAMAT') >= 0) { keluar(true); throw new Error(L('Sesi tamat. Sila log masuk semula.', 'Session ended. Please sign in again.')); }
     throw new Error(m);
   }
   return j.data;
@@ -568,8 +694,98 @@ function masuk() {
   $('#n-semak').hidden = !S.profil.penyelaras;
   if (S.profil.mestiTukar) { bukaPanel('profil'); return; }
   bukaPanel('bilik');
-  if (S.profil.penyelaras) muatSemak(true);
+  if (S.profil.penyelaras) semakBaharu();
 }
+
+/* ---------- Amaran permohonan baharu (semasa aplikasi dibuka) ---------- */
+const SELANG_SEMAK = 60000;
+async function semakBaharu() {
+  if (!S.token || !S.profil || !S.profil.penyelaras || S.profil.mestiTukar || document.hidden) return;
+  const idSaya = S.profil.id;
+  let r;
+  try { r = await panggil('senaraiSemakan', S.token); } catch (e) { return; }
+  if (!S.profil || S.profil.id !== idSaya) return;
+  const tanda = x => x ? x.menunggu.map(t => t.id).join() : '';
+  const berubah = tanda(S.semak) !== tanda(r);
+  S.semak = r;
+  lencana();
+  // Jangan lukis semula jika penyelaras sedang menaip ulasan
+  const menaip = $$('#senarai-semak input').some(i => i.value || i === document.activeElement);
+  if (S.panel === 'semak' && berubah && !menaip) lukisSemak();
+  // Pentadbir melihat semua bilik: amaran hanya untuk bilik yang diselaraskannya
+  const milik = S.semak.menunggu.filter(t => !S.profil.admin || S.bilik.some(b => b.nama === t.bilik && b.penyelaras === S.profil.nama));
+  if (S.profil.admin && !S.bilik.length) return;
+  const kunci = 'bookit_dilihat_' + String(idSaya).toLowerCase();
+  let dilihat = [];
+  try { dilihat = JSON.parse(ambil(kunci) || '[]'); } catch (e) { }
+  const baharu = milik.filter(t => dilihat.indexOf(t.id) < 0);
+  simpan(kunci, JSON.stringify(milik.map(t => t.id)));
+  if (!baharu.length) return;
+  bunyi('notis');
+  if (navigator.vibrate) { try { navigator.vibrate([150, 80, 150]); } catch (e) { } }
+  toast(baharu.length === 1
+    ? L('Permohonan baharu: ', 'New request: ') + baharu[0].bilik + ', ' + tarikhPapar(baharu[0].tarikh)
+    : baharu.length + L(' permohonan baharu menunggu keputusan anda.', ' new requests awaiting your decision.'));
+}
+setInterval(semakBaharu, SELANG_SEMAK);
+document.addEventListener('visibilitychange', semakBaharu);
+
+/* ---------- Sambungan Telegram ---------- */
+function lukisTelegram(st) {
+  $('#tg-status').textContent = st.disambung
+    ? L('Disambungkan. Anda akan menerima mesej apabila bilik anda ditempah.', 'Connected. You will get a message when your room is booked.')
+    : L('Belum disambungkan. Terima mesej pada telefon walaupun Book-It ditutup.', 'Not connected. Get a message on your phone even when Book-It is closed.');
+  $('#b-tg-sambung').hidden = !!st.disambung;
+  $('#b-tg-putus').hidden = !st.disambung;
+  $('#a-tg-buka').hidden = $('#b-tg-sah').hidden = true;
+}
+async function muatTelegram() {
+  const kad = $('#kad-telegram');
+  kad.hidden = true; $('#e-tg').textContent = '';
+  if (!S.profil.penyelaras || S.profil.mestiTukar) return;
+  try {
+    const st = await panggil('statusTelegram', S.token);
+    if (!st.aktif) return; // pentadbir belum isi token bot
+    lukisTelegram(st); kad.hidden = false;
+  } catch (e) { } // pelayan lama: kad disembunyikan
+}
+async function tindakanTelegram(butang, fn, selepas) {
+  butang.disabled = true; $('#e-tg').textContent = '';
+  try { selepas(await panggil(fn, S.token)); }
+  catch (e) { $('#e-tg').textContent = mesej(e); }
+  finally { butang.disabled = false; }
+}
+$('#b-tg-sambung').addEventListener('click', ev => tindakanTelegram(ev.currentTarget, 'mulaTelegram', r => {
+  $('#a-tg-buka').href = r.pautan;
+  $('#a-tg-buka').hidden = $('#b-tg-sah').hidden = false;
+  $('#b-tg-sambung').hidden = true;
+}));
+$('#b-tg-sah').addEventListener('click', ev => tindakanTelegram(ev.currentTarget, 'sahTelegram', r => { lukisTelegram(r); bunyi('berjaya'); }));
+$('#b-tg-putus').addEventListener('click', ev => tindakanTelegram(ev.currentTarget, 'putusTelegram', lukisTelegram));
+
+/* ---------- Bahasa & bunyi ---------- */
+$$('[data-bahasa]').forEach(b => b.addEventListener('click', () => {
+  BAHASA = b.dataset.bahasa;
+  simpan('bookit_bahasa', BAHASA);
+  $('#e-login').textContent = '';
+  terjemahStatik();
+  if (S.profil && !$('#v-app').hidden) bukaPanel(S.panel);
+  if (S.semak) lencana();
+  kemasPasang();
+}));
+$('#in-bunyi').addEventListener('change', ev => {
+  BUNYI = ev.target.checked;
+  simpan('bookit_bunyi', BUNYI ? '1' : '0');
+  bunyi('berjaya');
+});
+/* Bunyi bagi setiap interaksi (tarikh pada kalendar tempahan dibunyikan dalam togol) */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest && ev.target.closest('button, a.btn, label.pil, [data-id], input[type="checkbox"]');
+  if (!el || el.id === 'in-bunyi' || el.closest('#mg-hari')) return;
+  bunyi(el.closest('nav.bawah') ? 'nav' : 'ketik');
+}, true);
+document.addEventListener('change', ev => { if (ev.target.matches('select, input[type="time"], input[type="month"]')) bunyi('togol'); }, true);
+$$('.ralat').forEach(el => new MutationObserver(() => { if (el.textContent.trim()) bunyi('ralat'); }).observe(el, { childList: true }));
 
 function bukaPanel(p) {
   S.panel = p;
@@ -580,8 +796,8 @@ function bukaPanel(p) {
   });
   $('nav.bawah').hidden = !!S.profil.mestiTukar;
   $('#h-av').hidden = p !== 'bilik';
-  if (p === 'bilik') { $('#h-kecil').textContent = 'Selamat datang,'; $('#h-besar').textContent = S.profil.nama; lukisAvatar(); }
-  else { $('#h-kecil').textContent = SEKOLAH; $('#h-besar').textContent = TAJUK[p]; }
+  if (p === 'bilik') { $('#h-kecil').textContent = L('Selamat datang,', 'Welcome,'); $('#h-besar').textContent = S.profil.nama; lukisAvatar(); }
+  else { $('#h-kecil').textContent = SEKOLAH; $('#h-besar').textContent = L(TAJUK[p][0], TAJUK[p][1]); }
   window.scrollTo(0, 0);
   if (p === 'bilik') muatBilik();
   if (p === 'kalendar') muatKalendar();
@@ -597,18 +813,19 @@ async function logMasuk(ev) {
   const b = $('#b-login');
   $('#e-login').textContent = '';
   const id = $('#in-id').value.trim(), kl = $('#in-kl').value;
-  if (!id || !kl) { $('#e-login').textContent = 'Sila isi ID pengguna dan kata laluan.'; return; }
-  b.disabled = true; b.textContent = 'Menyemak…';
+  if (!id || !kl) { $('#e-login').textContent = L('Sila isi ID pengguna dan kata laluan.', 'Please enter your user ID and password.'); return; }
+  b.disabled = true; b.textContent = L('Menyemak…', 'Checking…');
   try {
     const r = await panggil('logMasuk', id, kl);
     S.token = r.token; S.profil = r.profil;
     simpan('etb_token', r.token);
     $('#in-kl').value = '';
+    bunyi('berjaya');
     masuk();
   } catch (e) {
     $('#e-login').textContent = mesej(e);
   } finally {
-    b.disabled = false; b.textContent = 'Log Masuk';
+    b.disabled = false; b.textContent = L('Log Masuk', 'Sign In');
   }
 }
 
@@ -617,7 +834,7 @@ function keluar(tamat) {
   Object.assign(S, { token: null, profil: null, bilik: [], semak: null, saya: [], hariIni: null });
   simpan('etb_token', null);
   tunjuk('login');
-  if (tamat) $('#e-login').textContent = 'Sesi anda telah tamat. Sila log masuk semula.';
+  if (tamat) $('#e-login').textContent = L('Sesi anda telah tamat. Sila log masuk semula.', 'Your session has ended. Please sign in again.');
   else if (tok) panggil('logKeluar', tok).catch(() => {});
 }
 
@@ -636,18 +853,18 @@ async function muatBilik() {
 function lukisBilik() {
   const q = $('#in-cari').value.trim().toLowerCase();
   const senarai = S.bilik.filter(b => !q || (b.nama + ' ' + (b.lokasi || '')).toLowerCase().indexOf(q) >= 0);
-  $('#bil-bilik').textContent = S.bilik.length + ' bilik';
+  $('#bil-bilik').textContent = S.bilik.length + L(' bilik', S.bilik.length === 1 ? ' room' : ' rooms');
   $('#senarai-bilik').innerHTML = senarai.length ? senarai.map(b => {
     const w = WARNA[S.bilik.indexOf(b) % WARNA.length];
     return '<button type="button" class="kad bilik" data-id="' + esc(b.id) + '">' +
       '<span class="kod" style="background:' + w[0] + ';color:' + w[1] + '">' + esc(singkatan(b.nama)) + '</span>' +
       '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">' +
       '<span class="t1">' + esc(b.nama) + '</span>' +
-      '<span class="t2">' + [b.lokasi ? esc(b.lokasi) : '', b.kapasiti ? esc(b.kapasiti) + ' orang' : ''].filter(Boolean).join(' · ') + '</span>' +
-      '<span class="t2">Penyelaras: ' + esc(b.penyelaras) + '</span>' + statusHariIni(b.id) + '</span>' +
+      '<span class="t2">' + [b.lokasi ? esc(b.lokasi) : '', b.kapasiti ? esc(b.kapasiti) + L(' orang', ' people') : ''].filter(Boolean).join(' · ') + '</span>' +
+      '<span class="t2">' + L('Penyelaras: ', 'Coordinator: ') + esc(b.penyelaras) + '</span>' + statusHariIni(b.id) + '</span>' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6478" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
       '</button>';
-  }).join('') : '<p class="kosong">Tiada bilik dijumpai.</p>';
+  }).join('') : '<p class="kosong">' + L('Tiada bilik dijumpai.', 'No rooms found.') + '</p>';
 }
 
 /** Status hari ini: guna jadualSemua sedia ada (tiada perubahan Code.gs). */
@@ -661,20 +878,20 @@ async function muatHariIni() {
 function statusHariIni(id) {
   if (!S.hariIni) return '';
   const l = S.hariIni.filter(x => x.idBilik === id);
-  if (!l.length) return '<span class="status kosong-ini">Kosong hari ini</span>';
-  const x = l[0], lebih = l.length > 1 ? ' +' + (l.length - 1) + ' lagi' : '';
+  if (!l.length) return '<span class="status kosong-ini">' + L('Kosong hari ini', 'Free today') + '</span>';
+  const x = l[0], lebih = l.length > 1 ? ' +' + (l.length - 1) + L(' lagi', ' more') : '';
   return x.status === 'DILULUSKAN'
-    ? '<span class="status ada-l">Ditempah ' + jam12(x.mula) + ' – ' + jam12(x.tamat) + lebih + '</span>'
-    : '<span class="status ada-m">Menunggu ' + jam12(x.mula) + ' – ' + jam12(x.tamat) + lebih + '</span>';
+    ? '<span class="status ada-l">' + L('Ditempah ', 'Booked ') + jam12(x.mula) + ' – ' + jam12(x.tamat) + lebih + '</span>'
+    : '<span class="status ada-m">' + L('Menunggu ', 'Pending ') + jam12(x.mula) + ' – ' + jam12(x.tamat) + lebih + '</span>';
 }
 function jam12(s) {
   const p = s.split(':').map(Number);
-  return (p[0] % 12 || 12) + ':' + String(p[1]).padStart(2, '0') + (p[0] < 12 ? ' pg' : p[0] < 14 ? ' tgh' : p[0] < 19 ? ' ptg' : ' mlm');
+  return (p[0] % 12 || 12) + ':' + String(p[1]).padStart(2, '0') + (BAHASA === 'en' ? (p[0] < 12 ? ' am' : ' pm') : p[0] < 12 ? ' pg' : p[0] < 14 ? ' tgh' : p[0] < 19 ? ' ptg' : ' mlm');
 }
 function kemasRingkasan() {
   const l = senaraiPilihan(), a = $('#in-mula').value, z = $('#in-tamat').value;
-  const tkh = !l.length ? 'Pilih tarikh pada kalendar' : l.length === 1 ? tarikhPapar(l[0]) : l.length + ' tarikh dipilih';
-  const masa = a && z ? jam12(a) + ' – ' + jam12(z) : 'Masa belum diisi';
+  const tkh = !l.length ? L('Pilih tarikh pada kalendar', 'Choose a date on the calendar') : l.length === 1 ? tarikhPapar(l[0]) : l.length + L(' tarikh dipilih', ' dates selected');
+  const masa = a && z ? jam12(a) + ' – ' + jam12(z) : L('Masa belum diisi', 'Time not set');
   $('#ringkasan').innerHTML = esc(tkh) + '<small>' + esc(masa) + '</small>';
 }
 
@@ -685,11 +902,11 @@ function bukaTempah(id) {
   const t = S.tetapan;
   $('#tb-kod').textContent = singkatan(S.pilih.nama);
   $('#tb-nama').textContent = S.pilih.nama;
-  $('#tb-info').textContent = 'Penyelaras: ' + S.pilih.penyelaras + (S.pilih.lokasi ? ' · ' + S.pilih.lokasi : '');
+  $('#tb-info').textContent = L('Penyelaras: ', 'Coordinator: ') + S.pilih.penyelaras + (S.pilih.lokasi ? ' · ' + S.pilih.lokasi : '');
   const tar = $('#in-tarikh');
   S.pilihan = new Set(); tar.value = '';
   ['#in-mula', '#in-tamat'].forEach(s => { $(s).min = t.masaAwal; $(s).max = t.masaAkhir; });
-  $('#nota-tarikh').textContent = 'Tempahan dibuka ' + tarikhPapar(t.minTarikh).replace(/^\w+, /, '') + ' – ' + tarikhPapar(t.maksTarikh).replace(/^\w+, /, '') + ', jam ' + t.masaAwal + '–' + t.masaAkhir + '.';
+  $('#nota-tarikh').textContent = L('Tempahan dibuka ', 'Bookings open ') + tarikhPapar(t.minTarikh).replace(/^\w+, /, '') + ' – ' + tarikhPapar(t.maksTarikh).replace(/^\w+, /, '') + L(', jam ', ', hours ') + t.masaAwal + '–' + t.masaAkhir + '.';
   $('#e-tempah').textContent = '';
   S.bln = (S.bln && S.bln >= t.minTarikh.slice(0, 7)) ? S.bln : t.minTarikh.slice(0, 7);
   $('#in-ulang').checked = false; $('#kotak-ulang').hidden = true;
@@ -710,10 +927,10 @@ async function muatJadual() {
   const mula = isnin(awal);
   const bil = Math.ceil((Math.round((Date.parse(akhir) - Date.parse(mula)) / 864e5) + 1) / 7) * 7;
   const p = bln.split('-').map(Number);
-  $('#mg-tajuk').textContent = BULAN_PENUH[p[1] - 1] + ' ' + p[0];
+  $('#mg-tajuk').textContent = BULAN_PENUH_B[BAHASA][p[1] - 1] + ' ' + p[0];
   $('#mg-sebelum').disabled = tambahHari(awal, -1) < t.minTarikh;
   $('#mg-selepas').disabled = tambahHari(akhir, 1) > t.maksTarikh;
-  if (!el.children.length) el.innerHTML = '<span class="t2" style="grid-column:1/-1;padding:16px 4px;text-align:center">Memuatkan kalendar…</span>';
+  if (!el.children.length) el.innerHTML = '<span class="t2" style="grid-column:1/-1;padding:16px 4px;text-align:center">' + L('Memuatkan kalendar…', 'Loading calendar…') + '</span>';
   el.style.opacity = '.5';
   try {
     const hari = await ambilJulat(mula, bil);
@@ -745,7 +962,7 @@ function lukisBulan(hari, bln) {
     const luar = h.tarikh.slice(0, 7) !== bln;
     const l = h.tempahan.filter(x => x.status === 'DILULUSKAN').length, m = h.tempahan.length - l;
     const titik = '<i class="l"></i>'.repeat(Math.min(l, 3)) + '<i class="m"></i>'.repeat(Math.min(m, 3 - Math.min(l, 3)));
-    const label = tarikhPapar(h.tarikh) + (h.tempahan.length ? ', ' + h.tempahan.length + ' tempahan' : ', kosong') + (tutup ? ', tidak boleh ditempah' : '');
+    const label = tarikhPapar(h.tarikh) + (h.tempahan.length ? ', ' + h.tempahan.length + L(' tempahan', ' booking(s)') : L(', kosong', ', free')) + (tutup ? L(', tidak boleh ditempah', ', not available') : '');
     const dp = S.pilihan && S.pilihan.has(h.tarikh);
     return '<button type="button" class="kal-hari' + (luar ? ' luar' : '') + (dp ? ' dipilih' : '') + (h.tarikh === t.hariIni ? ' ini' : '') + '" data-tarikh="' + h.tarikh + '"' +
       ' aria-pressed="' + !!dp + '" aria-label="' + esc(label) + '"' + (tutup ? ' disabled' : '') + '>' +
@@ -762,17 +979,17 @@ function lukisButiran() {
   $('#in-tarikh').value = l[0] || '';
   $('#lbl-ulang').hidden = l.length !== 1;
   if (l.length !== 1) { $('#in-ulang').checked = false; $('#kotak-ulang').hidden = true; }
-  if (!l.length) { el.innerHTML = '<span class="t2">Belum ada tarikh dipilih.</span>'; return; }
+  if (!l.length) { el.innerHTML = '<span class="t2">' + L('Belum ada tarikh dipilih.', 'No date selected.') + '</span>'; return; }
   const ada = l.map(t => ({ t: t, x: (S.hariBulan && S.hariBulan[t]) || [] })).filter(h => h.x.length);
   const pendek = t => tarikhPapar(t).replace(/ \d{4}$/, '');
   el.innerHTML = '<div class="baris"><span class="t1" style="font-size:13px">' +
-      (l.length === 1 ? esc(tarikhPapar(l[0])) : l.length + ' tarikh dipilih') + '</span>' +
-      '<button type="button" class="pautan-kecil-btn" id="b-kosong">Kosongkan</button></div>' +
+      (l.length === 1 ? esc(tarikhPapar(l[0])) : l.length + L(' tarikh dipilih', ' dates selected')) + '</span>' +
+      '<button type="button" class="pautan-kecil-btn" id="b-kosong">' + L('Kosongkan', 'Clear') + '</button></div>' +
     (l.length > 1 ? '<div class="senarai-tkh">' + l.map(t => '<span>' + esc(pendek(t)) + '</span>').join('') + '</div>' : '') +
     (ada.length
-      ? '<span class="t2">Tempahan sedia ada pada tarikh ' + (l.length > 1 ? 'yang dipilih' : 'ini') + ':</span>' + ada.map(h => h.x.map(x =>
+      ? '<span class="t2">' + L('Tempahan sedia ada pada tarikh ' + (l.length > 1 ? 'yang dipilih' : 'ini'), 'Existing bookings on ' + (l.length > 1 ? 'the selected dates' : 'this date')) + ':</span>' + ada.map(h => h.x.map(x =>
         '<div class="baris"><span class="t3">' + (l.length > 1 ? '<b>' + esc(pendek(h.t)) + '</b> ' : '') + '<b>' + esc(x.mula) + '–' + esc(x.tamat) + '</b> · ' + esc(x.nama) + '</span>' + cip(x.status) + '</div>').join('')).join('')
-      : '<span class="t2">' + (l.length > 1 ? 'Tiada tempahan lain pada tarikh yang dipilih.' : 'Belum ada tempahan. Semua masa masih kosong.') + '</span>');
+      : '<span class="t2">' + (l.length > 1 ? L('Tiada tempahan lain pada tarikh yang dipilih.', 'No other bookings on the selected dates.') : L('Belum ada tempahan. Semua masa masih kosong.', 'No bookings yet. All times are free.')) + '</span>');
 }
 
 function sorotPilihan() {
@@ -788,8 +1005,9 @@ function kemasPilihan() { sorotPilihan(); lukisButiran(); notaUlang(); kemasRing
 
 function togol(t) {
   if (S.pilihan.has(t)) S.pilihan.delete(t);
-  else if (S.pilihan.size >= MAKS_PILIHAN) { toast('Maksimum ' + MAKS_PILIHAN + ' tarikh bagi satu tempahan.'); return; }
+  else if (S.pilihan.size >= MAKS_PILIHAN) { toast(L('Maksimum ' + MAKS_PILIHAN + ' tarikh bagi satu tempahan.', 'Maximum ' + MAKS_PILIHAN + ' dates per booking.')); bunyi('ralat'); return; }
   else S.pilihan.add(t);
+  bunyi('togol');
 }
 
 /* Seret: bermula pada tarikh belum dipilih = tambah; pada tarikh dipilih = buang */
@@ -810,6 +1028,7 @@ function pilihTurun(ev) {
 function pilihGerak(ev) {
   if (!seret) return;
   const b = selPada(ev); if (!b || b.dataset.tarikh === seret.akhir) return;
+  bunyi('togol');
   seret.akhir = b.dataset.tarikh; seret.gerak = true;
   const a = seret.mula < seret.akhir ? seret.mula : seret.akhir, z = seret.mula < seret.akhir ? seret.akhir : seret.mula;
   S.pilihan = new Set(seret.asal);
@@ -818,7 +1037,7 @@ function pilihGerak(ev) {
     if (d < t.minTarikh || d > t.maksTarikh) continue;
     if (seret.buang) S.pilihan.delete(d);
     else if (S.pilihan.size < MAKS_PILIHAN) S.pilihan.add(d);
-    else if (!S.pilihan.has(d) && !seret.penuh) { seret.penuh = true; toast('Maksimum ' + MAKS_PILIHAN + ' tarikh bagi satu tempahan.'); }
+    else if (!S.pilihan.has(d) && !seret.penuh) { seret.penuh = true; toast(L('Maksimum ' + MAKS_PILIHAN + ' tarikh bagi satu tempahan.', 'Maximum ' + MAKS_PILIHAN + ' dates per booking.')); bunyi('ralat'); }
   }
   kemasPilihan();
 }
@@ -862,9 +1081,9 @@ function notaUlang() {
   if (!mula) { $('#nota-ulang').textContent = ''; return; }
   const l = []; for (let i = 0; i < n; i++) l.push(tambahHari(mula, i * 7));
   const ok = l.filter(x => x <= maks), luar = l.length - ok.length;
-  $('#nota-ulang').textContent = 'Tempahan akan dibuat pada: ' + ok.map(x => tarikhPapar(x).replace(/ \d{4}$/, '')).join(' · ') + '.' +
-    (luar ? ' ' + luar + ' minggu melebihi had tempahan dan akan dilangkau.' : '') +
-    ' Tarikh yang bertindih dengan tempahan lain juga akan dilangkau.';
+  $('#nota-ulang').textContent = L('Tempahan akan dibuat pada: ', 'Bookings will be made on: ') + ok.map(x => tarikhPapar(x).replace(/ \d{4}$/, '')).join(' · ') + '.' +
+    (luar ? ' ' + luar + L(' minggu melebihi had tempahan dan akan dilangkau.', ' week(s) exceed the booking limit and will be skipped.') : '') +
+    L(' Tarikh yang bertindih dengan tempahan lain juga akan dilangkau.', ' Dates that clash with other bookings will also be skipped.');
 }
 
 async function hantarTempahan(ev) {
@@ -880,15 +1099,16 @@ async function hantarTempahan(ev) {
   };
   if (d.senaraiTarikh.length === 1 && $('#in-ulang').checked) d.ulang = Number($('#in-minggu').value);
   const nPilih = d.senaraiTarikh.length;
-  if (!d.senaraiTarikh.length) { err.textContent = 'Sila pilih sekurang-kurangnya satu tarikh pada kalendar.'; return; }
+  if (!d.senaraiTarikh.length) { err.textContent = L('Sila pilih sekurang-kurangnya satu tarikh pada kalendar.', 'Please choose at least one date on the calendar.'); return; }
   d.tarikh = d.senaraiTarikh[0];
-  if (!d.mula || !d.tamat || !d.kelas || !d.tujuan) { err.textContent = 'Sila lengkapkan semua ruangan.'; return; }
-  if (d.tamat <= d.mula) { err.textContent = 'Masa tamat mesti selepas masa mula.'; return; }
-  b.disabled = true; b.textContent = 'Menghantar…';
+  if (!d.mula || !d.tamat || !d.kelas || !d.tujuan) { err.textContent = L('Sila lengkapkan semua ruangan.', 'Please complete all fields.'); return; }
+  if (d.tamat <= d.mula) { err.textContent = L('Masa tamat mesti selepas masa mula.', 'End time must be after start time.'); return; }
+  b.disabled = true; b.textContent = L('Menghantar…', 'Submitting…');
   try {
     const r = await panggil('hantarTempahan', S.token, d);
     const dibuat = (r && r.dibuat) || [d.tarikh], langkau = (r && r.dilangkau) || [];
-    toast(dibuat.length > 1 ? dibuat.length + ' tempahan dihantar. Menunggu kelulusan penyelaras.' : 'Tempahan dihantar. Menunggu kelulusan penyelaras.');
+    toast(dibuat.length > 1 ? dibuat.length + L(' tempahan dihantar. Menunggu kelulusan penyelaras.', ' bookings submitted. Awaiting coordinator approval.') : L('Tempahan dihantar. Menunggu kelulusan penyelaras.', 'Booking submitted. Awaiting coordinator approval.'));
+    bunyi('berjaya');
     $('#in-tujuan').value = ''; $('#in-mula').value = ''; $('#in-tamat').value = '';
     $('#in-ulang').checked = false; $('#kotak-ulang').hidden = true;
     S.tapis = 'datang';
@@ -897,15 +1117,15 @@ async function hantarTempahan(ev) {
     const pelayanLama = nPilih > 1 && dibuat.length + langkau.length < nPilih;
     am.hidden = !langkau.length && !pelayanLama;
     am.innerHTML = pelayanLama
-      ? '<b>Hanya ' + dibuat.length + ' tarikh ditempah.</b> Pelayan sekolah belum dikemas kini untuk tempahan beberapa hari. Sila maklumkan kepada pentadbir Book-It.'
-      : langkau.length ? '<b>' + dibuat.length + ' tarikh berjaya ditempah.</b> ' + langkau.length + ' tarikh dilangkau:<br>' +
-        langkau.map(x => '• ' + esc(tarikhPapar(x.tarikh)) + ' – ' + esc(x.sebab)).join('<br>') : '';
+      ? L('<b>Hanya ' + dibuat.length + ' tarikh ditempah.</b> Pelayan sekolah belum dikemas kini untuk tempahan beberapa hari. Sila maklumkan kepada pentadbir Book-It.', '<b>Only ' + dibuat.length + ' date(s) booked.</b> The school server has not been updated for multi-day bookings. Please tell the Book-It administrator.')
+      : langkau.length ? '<b>' + dibuat.length + L(' tarikh berjaya ditempah.</b> ', ' date(s) booked.</b> ') + langkau.length + L(' tarikh dilangkau:<br>', ' date(s) skipped:<br>') +
+        langkau.map(x => '• ' + esc(tarikhPapar(x.tarikh)) + ' – ' + esc(alih(String(x.sebab)))).join('<br>') : '';
     S.pilihan = new Set();
   } catch (e) {
     err.textContent = mesej(e);
     muatJadual();
   } finally {
-    b.disabled = false; b.textContent = 'Hantar Tempahan';
+    b.disabled = false; b.textContent = L('Hantar Tempahan', 'Submit Booking');
   }
 }
 
@@ -927,11 +1147,11 @@ async function muatKalendar() {
   const mula = isnin(awal);
   const bil = Math.ceil((Math.round((Date.parse(akhir) - Date.parse(mula)) / 864e5) + 1) / 7) * 7;
   const p = bln.split('-').map(Number);
-  $('#kl-tajuk').textContent = BULAN_PENUH[p[1] - 1] + ' ' + p[0];
+  $('#kl-tajuk').textContent = BULAN_PENUH_B[BAHASA][p[1] - 1] + ' ' + p[0];
   $('#kl-sebelum').disabled = bln <= tambahHari(hariIni, -62).slice(0, 7);
   $('#kl-selepas').disabled = bln >= tambahHari(hariIni, 425).slice(0, 7);
   const el = $('#kl-hari');
-  if (!el.children.length) el.innerHTML = '<span class="t2" style="grid-column:1/-1;padding:16px 4px;text-align:center">Memuatkan kalendar…</span>';
+  if (!el.children.length) el.innerHTML = '<span class="t2" style="grid-column:1/-1;padding:16px 4px;text-align:center">' + L('Memuatkan kalendar…', 'Loading calendar…') + '</span>';
   el.style.opacity = '.5';
   try {
     const r = await panggil('jadualSemua', S.token, mula, bil);
@@ -948,7 +1168,7 @@ async function muatKalendar() {
 }
 
 function lukisTapisKalendar() {
-  const l = [{ id: 'semua', nama: 'Semua bilik' }].concat(S.klBilik);
+  const l = [{ id: 'semua', nama: L('Semua bilik', 'All rooms') }].concat(S.klBilik);
   $('#kl-tapis').innerHTML = l.map(b => '<button type="button" data-id="' + esc(b.id) + '" aria-pressed="' + (S.klTapis === b.id) + '">' +
     (b.id === 'semua' ? '' : '<span class="bulat" style="background:' + warnaBilik(b.id) + '"></span>') + esc(b.nama) + '</button>').join('');
 }
@@ -974,7 +1194,7 @@ function lukisKalendar() {
     const cls = 'kal-hari' + (tk.slice(0, 7) !== bln ? ' luar' : '') + (tk < (t.hariIni || '') && !twc ? ' lepas' : '') + (tk === t.hariIni ? ' ini' : '') +
       twc + (jenis.includes('PENGGAL') ? ' tw-penggal' : '') + (jenis.includes('PROGRAM') ? ' tw-program' : '');
     return '<button type="button" class="' + cls + '" data-tarikh="' + tk + '" aria-pressed="' + (tk === S.klPilih) + '" aria-label="' +
-      esc(tarikhPapar(tk) + (tw.length ? ', ' + tw.map(x => x.tajuk).join(', ') : '') + ', ' + (l.length ? l.length + ' tempahan' : 'tiada tempahan')) + '">' + Number(tk.slice(8)) +
+      esc(tarikhPapar(tk) + (tw.length ? ', ' + tw.map(x => x.tajuk).join(', ') : '') + ', ' + (l.length ? l.length + L(' tempahan', ' booking(s)') : L('tiada tempahan', 'no bookings'))) + '">' + Number(tk.slice(8)) +
       '<span class="titik">' + titik + '</span></button>';
   }).join('');
   lukisButiranKalendar();
@@ -985,8 +1205,8 @@ function lukisButiranKalendar() {
   const ini = S.tetapan && tk === S.tetapan.hariIni;
   const tw = takwimHari(tk);
   const julatTw = x => x.mula === x.akhir ? '' : '<small>' + esc(tarikhPapar(x.mula).replace(/^\w+, /, '').replace(/ \d{4}$/, '')) + ' – ' + esc(tarikhPapar(x.akhir).replace(/^\w+, /, '')) + '</small>';
-  $('#kl-butiran').innerHTML = '<div class="baris"><span class="t1">' + esc(tarikhPapar(tk)) + (ini ? ' · Hari ini' : '') + '</span>' +
-    '<span class="t2">' + l.length + ' tempahan</span></div>' +
+  $('#kl-butiran').innerHTML = '<div class="baris"><span class="t1">' + esc(tarikhPapar(tk)) + (ini ? L(' · Hari ini', ' · Today') : '') + '</span>' +
+    '<span class="t2">' + l.length + L(' tempahan', ' booking(s)') + '</span></div>' +
     (tw.length ? '<div style="display:flex;flex-direction:column;gap:6px">' + tw.map(x => '<div class="takwim-item tk-' + esc(x.jenis) + '"><div>' + esc(x.tajuk) + julatTw(x) +
       (x.jenis === 'PROGRAM' && x.catatan ? '<small>' + esc(x.catatan) + '</small>' : '') + '</div></div>').join('') + '</div>' : '') +
     (l.length ? l.map(x =>
@@ -994,7 +1214,7 @@ function lukisButiranKalendar() {
       '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' +
       '<div class="baris"><span class="t3"><b>' + esc(x.mula) + '–' + esc(x.tamat) + '</b> · ' + esc(x.bilik) + '</span>' + cip(x.status) + '</div>' +
       '<span class="t2">' + esc(x.nama) + (x.kelas ? ' · ' + esc(x.kelas) : '') + '</span></div></div>').join('')
-      : '<span class="t2">' + (S.klTapis === 'semua' ? 'Tiada bilik ditempah pada hari ini.' : 'Bilik ini tidak ditempah pada hari ini.') + '</span>');
+      : '<span class="t2">' + (S.klTapis === 'semua' ? L('Tiada bilik ditempah pada hari ini.', 'No rooms are booked on this day.') : L('Bilik ini tidak ditempah pada hari ini.', 'This room is not booked on this day.')) + '</span>');
 }
 
 function klikKalendar(ev) {
@@ -1038,34 +1258,34 @@ function lukisSaya() {
   $('#senarai-saya').innerHTML = l.length ? l.map(t =>
     '<article class="kad">' +
     '<div class="baris"><span class="t1">' + esc(t.bilik) + '</span>' + cip(t.status) + '</div>' +
-    (t.kumpulan ? '<span class="tag">Tempahan berkumpulan</span>' : '') +
+    (t.kumpulan ? '<span class="tag">' + L('Tempahan berkumpulan', 'Group booking') + '</span>' : '') +
     '<span class="t3">' + esc(tarikhPapar(t.tarikh)) + ' · ' + esc(t.mula) + '–' + esc(t.tamat) + ' · ' + esc(t.kelas) + '</span>' +
     '<span class="t2">' + esc(t.tujuan) + '</span>' +
-    (t.ulasan ? '<div class="ulasan' + (t.status === 'DITOLAK' ? '' : ' ok') + '">Ulasan penyelaras: ' + esc(t.ulasan) + '</div>' : '') +
-    (t.bolehBatal ? '<button type="button" class="btn kedua kecil" data-batal="' + esc(t.id) + '">Batalkan tempahan</button>' : '') +
+    (t.ulasan ? '<div class="ulasan' + (t.status === 'DITOLAK' ? '' : ' ok') + '">' + L('Ulasan penyelaras: ', 'Coordinator remarks: ') + esc(t.ulasan) + '</div>' : '') +
+    (t.bolehBatal ? '<button type="button" class="btn kedua kecil" data-batal="' + esc(t.id) + '">' + L('Batalkan tempahan', 'Cancel booking') + '</button>' : '') +
     '</article>').join('')
-    : '<p class="kosong">Tiada tempahan' + (S.tapis === 'datang' ? ' akan datang' : S.tapis === 'lepas' ? ' lepas' : '') + '.</p>';
+    : '<p class="kosong">' + (S.tapis === 'datang' ? L('Tiada tempahan akan datang.', 'No upcoming bookings.') : S.tapis === 'lepas' ? L('Tiada tempahan lepas.', 'No past bookings.') : L('Tiada tempahan.', 'No bookings.')) + '</p>';
 }
 
 async function klikSaya(ev) {
   const b = ev.target.closest('[data-batal]');
   if (!b) return;
   if (!b.dataset.sah) { // tekan dua kali untuk sahkan
-    b.dataset.sah = '1'; b.textContent = 'Tekan sekali lagi untuk sahkan pembatalan';
+    b.dataset.sah = '1'; b.textContent = L('Tekan sekali lagi untuk sahkan pembatalan', 'Tap again to confirm cancellation');
     b.classList.replace('kedua', 'garis-merah');
     setTimeout(() => {
-      if (b.isConnected && !b.disabled) { delete b.dataset.sah; b.textContent = 'Batalkan tempahan'; b.classList.replace('garis-merah', 'kedua'); }
+      if (b.isConnected && !b.disabled) { delete b.dataset.sah; b.textContent = L('Batalkan tempahan', 'Cancel booking'); b.classList.replace('garis-merah', 'kedua'); }
     }, 4000);
     return;
   }
-  b.disabled = true; b.textContent = 'Membatalkan…';
+  b.disabled = true; b.textContent = L('Membatalkan…', 'Cancelling…');
   try {
     await panggil('batalTempahan', S.token, b.dataset.batal);
-    toast('Tempahan telah dibatalkan.');
+    toast(L('Tempahan telah dibatalkan.', 'Booking cancelled.')); bunyi('berjaya');
     muatSaya();
   } catch (e) {
-    toast(mesej(e));
-    b.disabled = false; delete b.dataset.sah; b.textContent = 'Batalkan tempahan'; b.classList.replace('garis-merah', 'kedua');
+    toast(mesej(e)); bunyi('ralat');
+    b.disabled = false; delete b.dataset.sah; b.textContent = L('Batalkan tempahan', 'Cancel booking'); b.classList.replace('garis-merah', 'kedua');
   }
 }
 
@@ -1085,7 +1305,7 @@ function lencana() {
   const n = S.semak ? S.semak.menunggu.length : 0;
   const l = $('#lencana');
   l.textContent = n; l.hidden = !n;
-  $('#t-menunggu').textContent = 'Menunggu (' + n + ')';
+  $('#t-menunggu').textContent = L('Menunggu (', 'Pending (') + n + ')';
 }
 
 function lukisSemak() {
@@ -1103,18 +1323,18 @@ function lukisSemak() {
   }
   const am = $('#amaran-semak');
   am.hidden = !(menunggu && l.length);
-  am.innerHTML = '<b>' + (S.semak ? S.semak.menunggu.length : 0) + ' permohonan</b> menunggu keputusan anda.';
+  am.innerHTML = '<b>' + (S.semak ? S.semak.menunggu.length : 0) + L(' permohonan</b> menunggu keputusan anda.', ' request(s)</b> awaiting your decision.');
   $('#senarai-semak').innerHTML = l.length ? l.map(menunggu ? kadMenunggu : kadSelesai).join('')
-    : '<p class="kosong">' + (menunggu ? 'Tiada permohonan yang menunggu.' : 'Belum ada rekod.') + '</p>';
+    : '<p class="kosong">' + (menunggu ? L('Tiada permohonan yang menunggu.', 'No pending requests.') : L('Belum ada rekod.', 'No records yet.')) + '</p>';
 }
 
 function infoGrid(t) {
   return '<div class="grid-info">' +
-    '<div><span class="t2">Bilik</span><b>' + esc(t.bilik) + '</b></div>' +
-    '<div><span class="t2">Tarikh</span><b>' + esc(tarikhPapar(t.tarikh)) + '</b></div>' +
-    '<div><span class="t2">Masa</span><b>' + esc(t.mula) + '–' + esc(t.tamat) + '</b></div>' +
-    '<div><span class="t2">Kelas</span><b>' + esc(t.kelas) + '</b></div></div>' +
-    '<div class="t3"><b>Tujuan:</b> ' + esc(t.tujuan) + '</div>';
+    '<div><span class="t2">' + L('Bilik', 'Room') + '</span><b>' + esc(t.bilik) + '</b></div>' +
+    '<div><span class="t2">' + L('Tarikh', 'Date') + '</span><b>' + esc(tarikhPapar(t.tarikh)) + '</b></div>' +
+    '<div><span class="t2">' + L('Masa', 'Time') + '</span><b>' + esc(t.mula) + '–' + esc(t.tamat) + '</b></div>' +
+    '<div><span class="t2">' + L('Kelas', 'Class') + '</span><b>' + esc(t.kelas) + '</b></div></div>' +
+    '<div class="t3"><b>' + L('Tujuan:', 'Purpose:') + '</b> ' + esc(t.tujuan) + '</div>';
 }
 
 function mingguan(l) { const s = l.slice().sort(); return s.length > 1 && s.every((x, i) => !i || tambahHari(s[i - 1], 7) === x); }
@@ -1123,16 +1343,16 @@ function kadMenunggu(t) {
   const kump = t.tarikhKumpulan && t.tarikhKumpulan.length > 1;
   return '<article class="kad" data-k="' + esc(t.id) + '"' + (kump ? ' data-semua="1"' : '') + '>' +
     '<div class="baris"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="t1">' + esc(t.pemohon) + '</span>' +
-    '<span class="t2">Dihantar ' + esc(t.dibuat) + '</span></div>' + cip(t.status) + '</div>' +
-    (kump ? '<span class="tag">' + (mingguan(t.tarikhKumpulan) ? 'Berulang mingguan' : 'Beberapa hari') + ' · ' + t.tarikhKumpulan.length + ' tarikh</span>' : '') +
+    '<span class="t2">' + L('Dihantar ', 'Submitted ') + esc(t.dibuat) + '</span></div>' + cip(t.status) + '</div>' +
+    (kump ? '<span class="tag">' + (mingguan(t.tarikhKumpulan) ? L('Berulang mingguan', 'Weekly') : L('Beberapa hari', 'Several days')) + ' · ' + t.tarikhKumpulan.length + L(' tarikh', ' dates') + '</span>' : '') +
     infoGrid(t) +
     (kump ? '<div class="senarai-tkh">' + t.tarikhKumpulan.map(x => '<span>' + esc(tarikhPapar(x).replace(/ \d{4}$/, '')) + '</span>').join('') + '</div>' +
-      '<span class="t2">Keputusan anda akan dikenakan kepada semua ' + t.tarikhKumpulan.length + ' tarikh.</span>' : '') +
-    '<label class="sr" for="ul-' + esc(t.id) + '">Ulasan</label>' +
-    '<input id="ul-' + esc(t.id) + '" maxlength="300" placeholder="Ulasan (wajib jika menolak)">' +
+      '<span class="t2">' + L('Keputusan anda akan dikenakan kepada semua ' + t.tarikhKumpulan.length + ' tarikh.', 'Your decision applies to all ' + t.tarikhKumpulan.length + ' dates.') + '</span>' : '') +
+    '<label class="sr" for="ul-' + esc(t.id) + '">' + L('Ulasan', 'Remarks') + '</label>' +
+    '<input id="ul-' + esc(t.id) + '" maxlength="300" placeholder="' + L('Ulasan (wajib jika menolak)', 'Remarks (required if rejecting)') + '">' +
     '<div class="aksi">' +
-    '<button type="button" class="btn garis-merah kecil" data-putus="TOLAK"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Tolak</button>' +
-    '<button type="button" class="btn hijau kecil" data-putus="LULUS"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Lulus</button>' +
+    '<button type="button" class="btn garis-merah kecil" data-putus="TOLAK"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' + L('Tolak', 'Reject') + '</button>' +
+    '<button type="button" class="btn hijau kecil" data-putus="LULUS"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' + L('Lulus', 'Approve') + '</button>' +
     '</div></article>';
 }
 
@@ -1140,8 +1360,8 @@ function kadSelesai(t) {
   return '<article class="kad">' +
     '<div class="baris"><span class="t1">' + esc(t.pemohon) + '</span>' + cip(t.status) + '</div>' +
     infoGrid(t) +
-    (t.ulasan ? '<div class="ulasan' + (t.status === 'DITOLAK' ? '' : ' ok') + '">Ulasan: ' + esc(t.ulasan) + '</div>' : '') +
-    '<span class="t2">Oleh ' + esc(t.oleh || '—') + ' · ' + esc(t.pada || '') + '</span></article>';
+    (t.ulasan ? '<div class="ulasan' + (t.status === 'DITOLAK' ? '' : ' ok') + '">' + L('Ulasan: ', 'Remarks: ') + esc(t.ulasan) + '</div>' : '') +
+    '<span class="t2">' + L('Oleh ', 'By ') + esc(t.oleh || '—') + ' · ' + esc(t.pada || '') + '</span></article>';
 }
 
 async function klikSemak(ev) {
@@ -1149,17 +1369,18 @@ async function klikSemak(ev) {
   if (!b) return;
   const kad = b.closest('[data-k]'), input = kad.querySelector('input');
   const ulasan = input.value.trim(), keputusan = b.dataset.putus;
-  if (keputusan === 'TOLAK' && !ulasan) { input.focus(); toast('Sila tulis sebab penolakan dalam ruang ulasan.'); return; }
+  if (keputusan === 'TOLAK' && !ulasan) { input.focus(); toast(L('Sila tulis sebab penolakan dalam ruang ulasan.', 'Please give a reason for rejection in the remarks box.')); bunyi('ralat'); return; }
   kad.querySelectorAll('button').forEach(x => { x.disabled = true; });
-  b.textContent = keputusan === 'LULUS' ? 'Meluluskan…' : 'Menolak…';
+  b.textContent = keputusan === 'LULUS' ? L('Meluluskan…', 'Approving…') : L('Menolak…', 'Rejecting…');
   try {
     const r = await panggil('putuskan', S.token, kad.dataset.k, keputusan, ulasan, kad.dataset.semua === '1');
     const n = (r && r.diputuskan) || 1, langkau = (r && r.dilangkau) || [];
-    toast((n > 1 ? n + ' tarikh ' : 'Tempahan ') + (keputusan === 'LULUS' ? 'diluluskan' : 'ditolak') + '. Pemohon telah dimaklumkan.' +
-      (langkau.length ? ' ' + langkau.length + ' tarikh tidak dapat diluluskan kerana bertindih.' : ''));
+    toast((n > 1 ? n + L(' tarikh ', ' dates ') : L('Tempahan ', 'Booking ')) + (keputusan === 'LULUS' ? L('diluluskan', 'approved') : L('ditolak', 'rejected')) + L('. Pemohon telah dimaklumkan.', '. The applicant has been notified.') +
+      (langkau.length ? ' ' + langkau.length + L(' tarikh tidak dapat diluluskan kerana bertindih.', ' date(s) could not be approved due to clashes.') : ''));
+    bunyi('berjaya');
     muatSemak();
   } catch (e) {
-    toast(mesej(e));
+    toast(mesej(e)); bunyi('ralat');
     muatSemak();
   }
 }
@@ -1181,8 +1402,8 @@ function lukisAvatar() {
   pasangAvatar($('#h-av'), S.profil.nama);
   const ada = !!ambilGambar();
   $('#b-buang-gambar').hidden = !ada;
-  $('#t-gambar').textContent = ada ? 'Tukar gambar' : 'Letak gambar profil';
-  $('#b-av').setAttribute('aria-label', ada ? 'Gambar profil: tukar atau buang' : 'Letak gambar profil');
+  $('#t-gambar').textContent = ada ? L('Tukar gambar', 'Change picture') : L('Letak gambar profil', 'Add profile picture');
+  $('#b-av').setAttribute('aria-label', ada ? L('Gambar profil: tukar atau buang', 'Profile picture: change or remove') : L('Letak gambar profil', 'Add profile picture'));
 }
 
 /** Potong gambar kepada nisbah 4:3 (maks 800×600, JPEG) untuk kotak profil penuh. */
@@ -1201,7 +1422,7 @@ function kecilkanGambar(fail) {
       URL.revokeObjectURL(url);
       res(c.toDataURL('image/jpeg', 0.82));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Gambar tidak dapat dibaca. Cuba gambar lain (JPG atau PNG).')); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error(L('Gambar tidak dapat dibaca. Cuba gambar lain (JPG atau PNG).', 'The picture could not be read. Try another (JPG or PNG).'))); };
     img.src = url;
   });
 }
@@ -1211,13 +1432,13 @@ async function pilihGambar(ev) {
   ev.target.value = '';
   tutupHelaian();
   if (!fail) return;
-  if (!/^image\//.test(fail.type || 'image/')) { toast('Sila pilih fail gambar.'); return; }
+  if (!/^image\//.test(fail.type || 'image/')) { toast(L('Sila pilih fail gambar.', 'Please choose an image file.')); bunyi('ralat'); return; }
   try {
     const data = await kecilkanGambar(fail);
     try { localStorage.setItem(kunciGambar(), data); }
-    catch (e) { toast('Ruang simpanan peranti penuh. Gambar tidak dapat disimpan.'); return; }
+    catch (e) { toast(L('Ruang simpanan peranti penuh. Gambar tidak dapat disimpan.', 'Device storage is full. The picture could not be saved.')); bunyi('ralat'); return; }
     lukisAvatar();
-    toast('Gambar profil disimpan dalam peranti ini.');
+    toast(L('Gambar profil disimpan dalam peranti ini.', 'Profile picture saved on this device.')); bunyi('berjaya');
   } catch (e) { toast(mesej(e)); }
 }
 
@@ -1225,7 +1446,7 @@ function buangGambar() {
   simpan(kunciGambar(), null);
   tutupHelaian();
   lukisAvatar();
-  toast('Gambar profil dibuang.');
+  toast(L('Gambar profil dibuang.', 'Profile picture removed.'));
 }
 
 function bukaHelaian() {
@@ -1244,11 +1465,13 @@ function lukisProfil() {
   const p = S.profil;
   lukisAvatar();
   $('#pr-nama').textContent = p.nama;
-  $('#pr-id').textContent = 'ID: ' + p.id + (p.admin ? ' · Pentadbir' : p.penyelaras ? ' · Guru penyelaras' : '');
+  $('#pr-id').textContent = 'ID: ' + p.id + (p.admin ? L(' · Pentadbir', ' · Administrator') : p.penyelaras ? L(' · Guru penyelaras', ' · Coordinator') : '');
   $('#pr-emel').textContent = p.emel || '';
   $('#amaran-tukar').hidden = !p.mestiTukar;
   $('#e-tukar').textContent = '';
   $('#b-laporan').hidden = !p.admin || !!p.mestiTukar;
+  $('#in-bunyi').checked = BUNYI;
+  muatTelegram();
 }
 
 /* ---------- Laporan penggunaan (pentadbir) ---------- */
@@ -1266,17 +1489,17 @@ function lukisLaporan(r) {
   const maksB = Math.max(1, ...r.bilik.map(b => b.jam));
   const kad = (n, l) => '<div><span class="t2">' + l + '</span><b>' + esc(n) + '</b></div>';
   $('#isi-laporan').innerHTML =
-    '<div class="stat">' + kad(r.jumlah, 'Jumlah permohonan') + kad(r.jamDigunakan, 'Jam bilik digunakan') +
-    kad(s.lulus, 'Diluluskan') + kad(s.menunggu, 'Menunggu') + kad(s.tolak, 'Ditolak') + kad(s.batal, 'Dibatalkan') + '</div>' +
-    '<div class="kad"><span class="t1">Penggunaan mengikut bilik</span>' +
+    '<div class="stat">' + kad(r.jumlah, L('Jumlah permohonan', 'Total requests')) + kad(r.jamDigunakan, L('Jam bilik digunakan', 'Room hours used')) +
+    kad(s.lulus, L('Diluluskan', 'Approved')) + kad(s.menunggu, L('Menunggu', 'Pending')) + kad(s.tolak, L('Ditolak', 'Rejected')) + kad(s.batal, L('Dibatalkan', 'Cancelled')) + '</div>' +
+    '<div class="kad"><span class="t1">' + L('Penggunaan mengikut bilik', 'Usage by room') + '</span>' +
     (r.bilik.length ? r.bilik.map(b => '<div style="display:flex;flex-direction:column;gap:4px">' +
-      '<div class="baris"><span class="t3"><b>' + esc(b.nama) + '</b></span><span class="t2">' + b.tempahan + ' tempahan · ' + b.jam + ' jam</span></div>' +
-      '<div class="bar" role="img" aria-label="' + esc(b.nama) + ' ' + b.jam + ' jam"><i style="width:' + Math.round(b.jam / maksB * 100) + '%"></i></div></div>').join('')
-      : '<span class="t2">Tiada bilik.</span>') + '</div>' +
-    '<div class="kad"><span class="t1">Guru paling kerap menempah</span>' +
-    (r.guru.length ? r.guru.map((g, i) => '<div class="baris"><span class="t3">' + (i + 1) + '. ' + esc(g.nama) + '</span><span class="t2">' + g.tempahan + ' tempahan · ' + g.jam + ' jam</span></div>').join('')
-      : '<span class="t2">Tiada tempahan diluluskan bagi bulan ini.</span>') + '</div>' +
-    '<span class="t2">Hanya tempahan yang diluluskan dikira dalam jam penggunaan. Laporan bulan lepas juga dihantar ke emel pentadbir pada 1 haribulan setiap bulan.</span>';
+      '<div class="baris"><span class="t3"><b>' + esc(b.nama) + '</b></span><span class="t2">' + b.tempahan + L(' tempahan · ', ' booking(s) · ') + b.jam + L(' jam', ' h') + '</span></div>' +
+      '<div class="bar" role="img" aria-label="' + esc(b.nama) + ' ' + b.jam + L(' jam', ' hours') + '"><i style="width:' + Math.round(b.jam / maksB * 100) + '%"></i></div></div>').join('')
+      : '<span class="t2">' + L('Tiada bilik.', 'No rooms.') + '</span>') + '</div>' +
+    '<div class="kad"><span class="t1">' + L('Guru paling kerap menempah', 'Most frequent bookers') + '</span>' +
+    (r.guru.length ? r.guru.map((g, i) => '<div class="baris"><span class="t3">' + (i + 1) + '. ' + esc(g.nama) + '</span><span class="t2">' + g.tempahan + L(' tempahan · ', ' booking(s) · ') + g.jam + L(' jam', ' h') + '</span></div>').join('')
+      : '<span class="t2">' + L('Tiada tempahan diluluskan bagi bulan ini.', 'No approved bookings this month.') + '</span>') + '</div>' +
+    '<span class="t2">' + L('Hanya tempahan yang diluluskan dikira dalam jam penggunaan. Laporan bulan lepas juga dihantar ke emel pentadbir pada 1 haribulan setiap bulan.', 'Only approved bookings count towards usage hours. Last month\'s report is also emailed to administrators on the 1st of each month.') + '</span>';
 }
 
 async function tukarKataLaluan(ev) {
@@ -1284,20 +1507,20 @@ async function tukarKataLaluan(ev) {
   const b = $('#b-tukar'), err = $('#e-tukar');
   err.textContent = '';
   const lama = $('#in-lama').value, baru = $('#in-baru').value, sah = $('#in-sah').value;
-  if (!lama || !baru) { err.textContent = 'Sila isi semua ruangan.'; return; }
-  if (baru.length < 6) { err.textContent = 'Kata laluan baharu mesti sekurang-kurangnya 6 aksara.'; return; }
-  if (baru !== sah) { err.textContent = 'Pengesahan kata laluan tidak sama.'; return; }
-  b.disabled = true; b.textContent = 'Menyimpan…';
+  if (!lama || !baru) { err.textContent = L('Sila isi semua ruangan.', 'Please fill in all fields.'); return; }
+  if (baru.length < 6) { err.textContent = L('Kata laluan baharu mesti sekurang-kurangnya 6 aksara.', 'The new password must be at least 6 characters.'); return; }
+  if (baru !== sah) { err.textContent = L('Pengesahan kata laluan tidak sama.', 'The passwords do not match.'); return; }
+  b.disabled = true; b.textContent = L('Menyimpan…', 'Saving…');
   try {
     const wajib = S.profil.mestiTukar;
     S.profil = await panggil('tukarKataLaluan', S.token, lama, baru);
     ['#in-lama', '#in-baru', '#in-sah'].forEach(s => { $(s).value = ''; });
-    toast('Kata laluan berjaya ditukar.');
+    toast(L('Kata laluan berjaya ditukar.', 'Password changed.')); bunyi('berjaya');
     if (wajib) masuk(); else lukisProfil();
   } catch (e) {
     err.textContent = mesej(e);
   } finally {
-    b.disabled = false; b.textContent = 'Simpan Kata Laluan';
+    b.disabled = false; b.textContent = L('Simpan Kata Laluan', 'Save Password');
   }
 }
 
@@ -1306,7 +1529,7 @@ $('#f-login').addEventListener('submit', logMasuk);
 $('#b-lihat').addEventListener('click', () => {
   const i = $('#in-kl'), papar = i.type === 'password';
   i.type = papar ? 'text' : 'password';
-  $('#b-lihat').setAttribute('aria-label', papar ? 'Sorok kata laluan' : 'Tunjuk kata laluan');
+  $('#b-lihat').setAttribute('aria-label', papar ? L('Sorok kata laluan', 'Hide password') : L('Tunjuk kata laluan', 'Show password'));
 });
 $('#in-cari').addEventListener('input', lukisBilik);
 $('#senarai-bilik').addEventListener('click', ev => { const k = ev.target.closest('[data-id]'); if (k) bukaTempah(k.dataset.id); });
@@ -1373,7 +1596,7 @@ function kemasPasang() {
   $('#nota-ios').hidden = !(ios && !gesaPasang);
 }
 window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); gesaPasang = ev; kemasPasang(); });
-window.addEventListener('appinstalled', () => { gesaPasang = null; kemasPasang(); toast('Aplikasi berjaya dipasang ke skrin utama.'); });
+window.addEventListener('appinstalled', () => { gesaPasang = null; kemasPasang(); toast(L('Aplikasi berjaya dipasang ke skrin utama.', 'App added to your home screen.')); bunyi('berjaya'); });
 $('#b-pasang').addEventListener('click', async () => {
   if (!gesaPasang) return;
   gesaPasang.prompt();
@@ -1381,6 +1604,7 @@ $('#b-pasang').addEventListener('click', async () => {
   gesaPasang = null; kemasPasang();
 });
 kemasPasang();
+terjemahStatik();
 
 /* ---------- Service worker: aplikasi boleh dibuka tanpa internet ---------- */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -1400,7 +1624,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     catch (e) { S.token = null; simpan('etb_token', null); }
   }
   tunjuk('login');
-  if (!String(window.API_URL || '').trim()) $('#e-login').textContent = 'Aplikasi belum disambungkan ke pelayan. Pentadbir perlu isi API_URL dalam fail tetapan.js.';
+  if (!String(window.API_URL || '').trim()) $('#e-login').textContent = L('Aplikasi belum disambungkan ke pelayan. Pentadbir perlu isi API_URL dalam fail tetapan.js.', 'The app is not connected to the server. The administrator must set API_URL in tetapan.js.');
 })();
 </script>
 
