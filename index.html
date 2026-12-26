@@ -221,6 +221,25 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
 .muat{display:flex;justify-content:center;padding:40px}
 .pusing{width:28px;height:28px;border:3px solid var(--garis);border-top-color:var(--utama);border-radius:50%;animation:pusing .8s linear infinite}
 @keyframes pusing{to{transform:rotate(360deg)}}
+/* Cadangan UI/UX */
+.status{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;margin-top:2px;line-height:1.3}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.status.kosong-ini{background:#E3F5EA;color:#1D6B3A}.status.ada-l{background:#E4ECFA;color:#163A70}.status.ada-m{background:#FFF1D6;color:#7A4F00}
+.hantar-lekat{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;margin:10px -20px 0;padding:10px 20px 12px;background:#fff;border-top:1px solid var(--garis);box-shadow:0 -6px 16px rgba(23,32,51,.08);display:flex;flex-direction:column;gap:8px}
+.ringkasan{display:flex;flex-direction:column;gap:1px;font-size:14px;font-weight:800;line-height:1.35}
+.ringkasan small{font-size:12px;font-weight:600;color:var(--redup)}
+.hantar-lekat .ralat{margin:0}
+#f-tempah input,#f-tempah textarea,#f-tempah select{scroll-margin-bottom:240px}
+.kal-umum .kal-hari{height:58px;gap:5px}
+.kal-umum .titik{height:11px;gap:2px;align-items:center}
+.kal-umum .titik i{width:11px;height:11px}
+.kal-umum .titik i.tunggu{box-shadow:inset 0 0 0 2.5px currentColor}
+.kal-umum .titik b{font-size:10px;line-height:1}
+.kal-umum .kal-hari.tw-cuti,.kal-umum .kal-hari.tw-kpm{background:#FFDFA8;color:#6B3A00}
+.kal-umum .kal-hari.tw-perayaan{background:#E4CCF7;color:#4C1D7A}
+.tk-CUTI,.tk-CUTI_KPM{background:#FFDFA8;color:#6B3A00}.tk-PERAYAAN{background:#E4CCF7;color:#4C1D7A}
+.petunjuk{font-size:12px;font-weight:600;gap:8px 14px;color:#3B465C}
+.kotak{width:14px;height:14px;border-radius:4px}
 </style>
 </head>
 <body data-sekolah="SMK BUGAYA II">
@@ -257,7 +276,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
       <button type="button" class="btn utama kecil" id="b-pasang" hidden style="width:auto;padding:0 16px">Pasang</button>
     </div>
     <p class="nota">Lupa kata laluan? Hubungi pentadbir sistem sekolah.<br>Tukar kata laluan selepas log masuk kali pertama.</p>
-    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.12 · 16 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
+    <p class="kaki">Untuk kegunaan guru SMK Bugaya II sahaja<span class="versi" data-versi>Versi 1.13 · 26 Disember 2026</span><span class="versi">Oleh Cikgu HAP - SMK Bugaya II</span></p>
   </section>
 
   <!-- ===================== APLIKASI ===================== -->
@@ -285,7 +304,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
         </div>
         <div class="tajuk-sek"><h2>Senarai Bilik Khas</h2><span class="t2" id="bil-bilik"></span></div>
         <div class="senarai" id="senarai-bilik"></div>
-        <p class="versi-utama"><span data-versi>Versi 1.12 · 16 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
+        <p class="versi-utama"><span data-versi>Versi 1.13 · 26 Disember 2026</span> · Oleh Cikgu HAP - SMK Bugaya II</p>
       </div>
 
       <!-- Panel: Borang tempahan -->
@@ -302,7 +321,7 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
         </div>
         <form id="f-tempah" class="borang">
           <span class="t1" style="font-size:13px;color:#3B465C;margin-top:6px">Pilih tarikh penggunaan</span>
-          <span class="t2" style="padding:0 2px">Tekan satu tarikh untuk sehari. Tekan beberapa tarikh atau seret jari untuk lebih daripada satu hari (maksimum 14). Tekan semula untuk membuang.</span>
+          <span class="t2" style="padding:0 2px">Tekan tarikh, atau seret untuk beberapa hari (maksimum 14).</span>
           <input id="in-tarikh" type="hidden">
           <div class="minggu" id="minggu">
             <div class="kepala">
@@ -336,8 +355,11 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
             <select id="in-minggu"><option value="2">2 minggu</option><option value="3">3 minggu</option><option value="4" selected>4 minggu</option><option value="5">5 minggu</option><option value="6">6 minggu</option><option value="7">7 minggu</option><option value="8">8 minggu</option></select>
             <span class="t2" id="nota-ulang"></span>
           </div>
-          <p class="ralat" id="e-tempah" role="alert"></p>
-          <button id="b-tempah" class="btn utama" type="submit" style="margin-top:8px">Hantar Tempahan</button>
+          <div class="hantar-lekat">
+            <span class="ringkasan" id="ringkasan" aria-live="polite"></span>
+            <p class="ralat" id="e-tempah" role="alert"></p>
+            <button id="b-tempah" class="btn utama" type="submit">Hantar Tempahan</button>
+          </div>
         </form>
       </div>
 
@@ -355,15 +377,14 @@ nav.bawah button[aria-current="page"]{color:var(--utama);font-weight:800}
           </div>
           <div class="kal-grid" id="kl-hari"></div>
           <div class="petunjuk">
-            <span><span class="kotak" style="background:#F9C9C9"></span>Perayaan</span>
-            <span><span class="kotak" style="background:#FFE9D1"></span>Cuti tambahan KPM</span>
-            <span><span class="kotak" style="background:#FCEBEB"></span>Cuti sekolah</span>
-            <span><span class="kotak" style="box-shadow:inset 0 0 0 2px #1E4B8F"></span>Buka/tutup sekolah</span>
-            <span><span class="kotak" style="background:#16A34A;width:8px;height:8px"></span>Program</span>
+            <span><span class="kotak" style="background:#FFDFA8"></span>Cuti</span>
+            <span><span class="kotak" style="background:#E4CCF7"></span>Perayaan</span>
+            <span><span class="kotak" style="box-shadow:inset 0 0 0 2px #1E4B8F"></span>Buka/tutup</span>
+            <span><span class="kotak" style="background:#16A34A;width:8px;height:8px;border-radius:2px"></span>Program</span>
           </div>
           <div class="petunjuk">
-            <span><span class="bulat" style="background:var(--redup)"></span>Tempahan diluluskan</span>
-            <span><span class="bulat" style="box-shadow:inset 0 0 0 2px var(--redup)"></span>Menunggu</span>
+            <span><span class="bulat" style="background:var(--redup)"></span>Diluluskan</span>
+            <span><span class="bulat" style="box-shadow:inset 0 0 0 2.5px var(--redup)"></span>Menunggu</span>
             <span>Warna titik = bilik</span>
           </div>
         </div>
@@ -478,7 +499,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const SEKOLAH = document.body.dataset.sekolah || '';
 /* VERSI APLIKASI: tukar di sini sahaja (dan VERSI dalam sw.js) setiap kali dikemas kini */
-const VERSI_APL = 'Versi 1.12 · 16 Disember 2026';
+const VERSI_APL = 'Versi 1.13 · 26 Disember 2026';
 document.querySelectorAll('[data-versi]').forEach(el => { el.textContent = VERSI_APL; });
 const HARI = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 const BULAN_PENUH = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
@@ -593,7 +614,7 @@ async function logMasuk(ev) {
 
 function keluar(tamat) {
   const tok = S.token;
-  Object.assign(S, { token: null, profil: null, bilik: [], semak: null, saya: [] });
+  Object.assign(S, { token: null, profil: null, bilik: [], semak: null, saya: [], hariIni: null });
   simpan('etb_token', null);
   tunjuk('login');
   if (tamat) $('#e-login').textContent = 'Sesi anda telah tamat. Sila log masuk semula.';
@@ -608,6 +629,7 @@ async function muatBilik() {
     const r = await panggil('senaraiBilik', S.token);
     S.bilik = r.bilik; S.tetapan = r.tetapan;
     lukisBilik();
+    muatHariIni();
   } catch (e) { el.innerHTML = '<p class="kosong">' + esc(mesej(e)) + '</p>'; }
 }
 
@@ -622,10 +644,38 @@ function lukisBilik() {
       '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">' +
       '<span class="t1">' + esc(b.nama) + '</span>' +
       '<span class="t2">' + [b.lokasi ? esc(b.lokasi) : '', b.kapasiti ? esc(b.kapasiti) + ' orang' : ''].filter(Boolean).join(' · ') + '</span>' +
-      '<span class="t2">Penyelaras: ' + esc(b.penyelaras) + '</span></span>' +
+      '<span class="t2">Penyelaras: ' + esc(b.penyelaras) + '</span>' + statusHariIni(b.id) + '</span>' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6478" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
       '</button>';
   }).join('') : '<p class="kosong">Tiada bilik dijumpai.</p>';
+}
+
+/** Status hari ini: guna jadualSemua sedia ada (tiada perubahan Code.gs). */
+async function muatHariIni() {
+  try {
+    const r = await panggil('jadualSemua', S.token, S.tetapan.hariIni, 1);
+    S.hariIni = r.hari[0].tempahan;
+    lukisBilik();
+  } catch (e) { S.hariIni = null; }
+}
+function statusHariIni(id) {
+  if (!S.hariIni) return '';
+  const l = S.hariIni.filter(x => x.idBilik === id);
+  if (!l.length) return '<span class="status kosong-ini">Kosong hari ini</span>';
+  const x = l[0], lebih = l.length > 1 ? ' +' + (l.length - 1) + ' lagi' : '';
+  return x.status === 'DILULUSKAN'
+    ? '<span class="status ada-l">Ditempah ' + jam12(x.mula) + ' – ' + jam12(x.tamat) + lebih + '</span>'
+    : '<span class="status ada-m">Menunggu ' + jam12(x.mula) + ' – ' + jam12(x.tamat) + lebih + '</span>';
+}
+function jam12(s) {
+  const p = s.split(':').map(Number);
+  return (p[0] % 12 || 12) + ':' + String(p[1]).padStart(2, '0') + (p[0] < 12 ? ' pg' : p[0] < 14 ? ' tgh' : p[0] < 19 ? ' ptg' : ' mlm');
+}
+function kemasRingkasan() {
+  const l = senaraiPilihan(), a = $('#in-mula').value, z = $('#in-tamat').value;
+  const tkh = !l.length ? 'Pilih tarikh pada kalendar' : l.length === 1 ? tarikhPapar(l[0]) : l.length + ' tarikh dipilih';
+  const masa = a && z ? jam12(a) + ' – ' + jam12(z) : 'Masa belum diisi';
+  $('#ringkasan').innerHTML = esc(tkh) + '<small>' + esc(masa) + '</small>';
 }
 
 /* ---------- Borang tempahan ---------- */
@@ -645,6 +695,7 @@ function bukaTempah(id) {
   $('#in-ulang').checked = false; $('#kotak-ulang').hidden = true;
   bukaPanel('tempah');
   muatJadual();
+  kemasRingkasan();
 }
 
 /* ---------- Kalendar sebulan ---------- */
@@ -733,7 +784,7 @@ function sorotPilihan() {
 }
 
 const MAKS_PILIHAN = 14;
-function kemasPilihan() { sorotPilihan(); lukisButiran(); notaUlang(); }
+function kemasPilihan() { sorotPilihan(); lukisButiran(); notaUlang(); kemasRingkasan(); }
 
 function togol(t) {
   if (S.pilihan.has(t)) S.pilihan.delete(t);
@@ -800,6 +851,7 @@ function tarikhDiubah() {}
 function sepanjangHari() {
   $('#in-mula').value = S.tetapan.masaAwal || '06:00';
   $('#in-tamat').value = S.tetapan.masaAkhir || '22:00';
+  kemasRingkasan();
 }
 
 function notaUlang() {
@@ -915,7 +967,8 @@ function lukisKalendar() {
   const t = S.tetapan || {}, bln = S.klBln;
   $('#kl-hari').innerHTML = S.klSel.map(tk => {
     const l = tempahanKl(tk);
-    const titik = l.slice(0, 4).map(x => '<i class="' + (x.status === 'DILULUSKAN' ? '' : 'tunggu') + '" style="background:' + warnaBilik(x.idBilik) + ';color:' + warnaBilik(x.idBilik) + '"></i>').join('');
+    const n = l.length > 3 ? 2 : 3;
+    const titik = l.slice(0, n).map(x => '<i class="' + (x.status === 'DILULUSKAN' ? '' : 'tunggu') + '" style="background:' + warnaBilik(x.idBilik) + ';color:' + warnaBilik(x.idBilik) + '"></i>').join('') + (l.length > n ? '<b>+' + (l.length - n) + '</b>' : '');
     const tw = takwimHari(tk), jenis = tw.map(x => x.jenis);
     const twc = jenis.includes('PERAYAAN') ? ' tw-perayaan' : jenis.includes('CUTI_KPM') ? ' tw-kpm' : jenis.includes('CUTI') ? ' tw-cuti' : '';
     const cls = 'kal-hari' + (tk.slice(0, 7) !== bln ? ' luar' : '') + (tk < (t.hariIni || '') && !twc ? ' lepas' : '') + (tk === t.hariIni ? ' ini' : '') +
@@ -1335,6 +1388,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').then(r => { r.update().catch(() => { }); }).catch(() => { });
   });
 }
+
+['#in-mula', '#in-tamat'].forEach(s => $(s).addEventListener('input', kemasRingkasan));
 
 /* ---------- Mula ---------- */
 (async function mula() {
